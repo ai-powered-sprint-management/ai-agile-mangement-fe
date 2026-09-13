@@ -1,0 +1,16 @@
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 19px 14px; }
+.heading { align-items: flex-start; display: flex; justify-content: space-between; }
+.kicker { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; margin: 0 0 5px; text-transform: uppercase; }
+h2 { color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -.4px; margin: 0; }
+.trend { background: #e4f3e9; border-radius: 12px; color: #2c7147; font-size: 10px; font-weight: 700; padding: 5px 8px; }
+.trend b { font-size: 14px; }
+.chart { align-items: flex-end; display: flex; gap: 16px; height: 125px; margin-top: 16px; }
+.column { align-items: center; display: flex; flex: 1; flex-direction: column; height: 100%; justify-content: flex-end; }
+.barWrap { align-items: flex-end; background: repeating-linear-gradient(to top, transparent 0, transparent 30px, #edf0ed 31px); display: flex; height: 100%; justify-content: center; width: 100%; }
+.bar { background: #c9d1c9; border-radius: 3px 3px 0 0; min-height: 7px; position: relative; width: 20px; }
+.bar.current { background: var(--lime); }
+.bar span { color: var(--ink); font-size: 9px; font-weight: 700; left: 50%; position: absolute; top: -16px; transform: translateX(-50%); }
+.column small { color: #9ba39f; font-size: 9px; margin-top: 8px; }
+.legend { border-top: 1px solid #eef0ed; color: #9ba39f; display: flex; font-size: 9px; justify-content: space-between; margin-top: 13px; padding-top: 11px; }
+.legend span { align-items: center; display: flex; gap: 5px; }
+.legend i { background: var(--lime); border-radius: 50%; height: 6px; width: 6px; }

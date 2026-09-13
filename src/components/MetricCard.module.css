@@ -1,0 +1,8 @@
+.card { align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: flex; gap: 13px; min-height: 105px; padding: 17px; }
+.icon { align-items: center; border-radius: 7px; display: flex; height: 33px; justify-content: center; width: 33px; }
+.mint { background: #e2f3e9; color: #388457; }
+.blue { background: #e6effa; color: #4c7bb5; }
+.yellow { background: #fbf0cf; color: #a77b20; }
+.copy p { color: var(--muted); font-size: 11px; margin: 1px 0 8px; }
+.copy strong { color: var(--ink); display: block; font-family: var(--display); font-size: 25px; letter-spacing: -.7px; line-height: 1; }
+.copy small { color: #89918d; display: block; font-size: 10px; margin-top: 7px; }

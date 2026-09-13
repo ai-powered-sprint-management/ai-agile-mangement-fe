@@ -1,0 +1,32 @@
+{
+  "app": { "name": "Orbit", "tagline": "AI-powered sprint management", "workspace": "Northstar platform" },
+  "auth": { "demoUserId": "suraj", "demoPassword": "1234", "ssoLabel": "Continue with SSO", "ssoAvailable": false },
+  "api": { "baseUrl": "http://localhost:8000/api", "project": "/projects/current", "sprint": "/sprints/current", "stories": "/stories", "summary": "/ai/sprint-summary", "planning": "/ai/sprint-plan" },
+  "navigation": [
+    { "label": "Overview", "icon": "layout-dashboard" },
+    { "label": "Backlog", "icon": "layers", "count": 24 },
+    { "label": "Sprints", "icon": "gauge", "count": 3 },
+    { "label": "Reports", "icon": "chart-no-axes-combined" },
+    { "label": "Team", "icon": "users" }
+  ],
+  "project": { "name": "Northstar platform", "code": "NSP", "description": "A focused workspace for the next generation of customer experiences.", "sprint": "Sprint 24", "sprintDates": "Sep 02 - Sep 15, 2026", "daysRemaining": 4, "capacity": 42, "planned": 34, "completed": 21, "totalStories": 12, "completedStories": 7 },
+  "teams": [
+    { "name": "Frontend Development", "shortName": "Frontend", "icon": "layout-dashboard", "color": "blue", "members": [ { "name": "Aarav Mehta", "role": "Senior Frontend Developer", "initials": "AM", "status": "Available" }, { "name": "Riya Kapoor", "role": "Frontend Developer", "initials": "RK", "status": "In a sprint" } ] },
+    { "name": "Backend Development", "shortName": "Backend", "icon": "server", "color": "orange", "members": [ { "name": "Sahil Lal", "role": "Backend Developer", "initials": "SL", "status": "Available" }, { "name": "Neha Joshi", "role": "API Engineer", "initials": "NJ", "status": "In a sprint" } ] },
+    { "name": "DevOps", "shortName": "DevOps", "icon": "cloud-cog", "color": "purple", "members": [ { "name": "Jayant Nair", "role": "DevOps Engineer", "initials": "JN", "status": "Available" }, { "name": "Vikram Singh", "role": "Platform Engineer", "initials": "VS", "status": "In a sprint" } ] },
+    { "name": "AI / ML", "shortName": "AI / ML", "icon": "brain-circuit", "color": "green", "members": [ { "name": "Meera Shah", "role": "Machine Learning Engineer", "initials": "MS", "status": "Available" }, { "name": "Omar Khan", "role": "AI Research Engineer", "initials": "OK", "status": "In a sprint" } ] }
+  ],
+  "metrics": [
+    { "label": "Sprint progress", "value": "68%", "detail": "7 of 12 stories complete", "tone": "mint", "icon": "circle-check" },
+    { "label": "Team capacity", "value": "81%", "detail": "34 of 42 points planned", "tone": "blue", "icon": "battery-medium" },
+    { "label": "Delivery confidence", "value": "High", "detail": "Based on current velocity", "tone": "yellow", "icon": "sparkles" }
+  ],
+  "velocity": [ { "label": "S20", "value": 25 }, { "label": "S21", "value": 31 }, { "label": "S22", "value": 28 }, { "label": "S23", "value": 35 }, { "label": "S24", "value": 34 } ],
+  "stories": [
+    { "id": "NSP-241", "title": "Improve first-run workspace setup", "type": "Feature", "priority": "High", "points": 8, "status": "In progress", "owner": "AM", "ai": "Strong fit" },
+    { "id": "NSP-238", "title": "Add keyboard navigation to boards", "type": "Accessibility", "priority": "Medium", "points": 5, "status": "In review", "owner": "RK", "ai": "Strong fit" },
+    { "id": "NSP-245", "title": "Create weekly digest preferences", "type": "Feature", "priority": "Medium", "points": 3, "status": "To do", "owner": "SL", "ai": "Consider" },
+    { "id": "NSP-229", "title": "Audit empty states across products", "type": "Design", "priority": "Low", "points": 3, "status": "To do", "owner": "JN", "ai": "Consider" }
+  ],
+  "summary": { "title": "A confident finish is in sight", "body": "Your team is tracking 12% ahead of its usual delivery curve. Seven stories are complete, and the remaining work fits comfortably within the team's available capacity.", "signals": [ { "label": "On track", "value": "7 / 12 stories" }, { "label": "Risk to watch", "value": "1 blocked item" } ] }
+}

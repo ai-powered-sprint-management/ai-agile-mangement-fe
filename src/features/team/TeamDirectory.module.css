@@ -1,0 +1,24 @@
+.directory { margin-top: 34px; }
+.header { align-items: flex-end; display: flex; justify-content: space-between; margin-bottom: 18px; }
+.kicker { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; margin: 0 0 7px; }
+h2 { color: var(--ink); font-family: var(--display); font-size: 25px; letter-spacing: -.8px; margin: 0 0 7px; }
+.header p:not(.kicker) { color: var(--muted); font-size: 12px; margin: 0; }
+.total { align-items: flex-end; display: flex; flex-direction: column; }
+.total strong { color: var(--ink); font-family: var(--display); font-size: 32px; line-height: 1; }
+.total span { color: var(--muted); font-size: 10px; margin-top: 5px; }
+.teamGrid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
+.teamCard { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.teamIcon { align-items: center; border-radius: 7px; display: flex; height: 35px; justify-content: center; margin-bottom: 15px; width: 35px; }
+.blue { background: #e5effb; color: #4e80bd; }.orange { background: #fbeadd; color: #bd7044; }.purple { background: #eee8f8; color: #7d62a5; }.green { background: #e4f2e8; color: #42835a; }
+.teamHeading { align-items: flex-start; display: flex; justify-content: space-between; }
+.teamHeading h3 { color: var(--ink); font-family: var(--display); font-size: 16px; letter-spacing: -.3px; margin: 0 0 4px; }
+.teamHeading p { color: var(--muted); font-size: 10px; margin: 0; }
+.teamHeading button { background: transparent; border: 0; color: #8d9791; padding: 0; }
+.members { border-top: 1px solid #edf0ed; margin-top: 17px; padding-top: 6px; }
+.member { align-items: center; background: transparent; border: 0; border-bottom: 1px solid #f0f2ef; display: flex; gap: 9px; padding: 10px 0; text-align: left; width: 100%; }
+.member:last-child { border-bottom: 0; padding-bottom: 2px; }
+.member:hover .memberCopy strong { color: #70903c; }
+.avatar { align-items: center; border-radius: 50%; display: flex; flex: 0 0 auto; font-size: 9px; font-weight: 800; height: 28px; justify-content: center; width: 28px; }
+.memberCopy { min-width: 0; }.memberCopy strong, .memberCopy small { display: block; }.memberCopy strong { color: var(--ink); font-size: 11px; }.memberCopy small { color: var(--muted); font-size: 9px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; }
+.availability { border-radius: 12px; font-size: 8px; font-weight: 700; margin-left: auto; padding: 4px 7px; white-space: nowrap; }.available { background: #e4f3e9; color: #36764d; }.busy { background: #f7eed8; color: #9a7629; }
+@media (max-width: 700px) { .header { align-items: flex-start; gap: 20px; }.teamGrid { grid-template-columns: 1fr; } }

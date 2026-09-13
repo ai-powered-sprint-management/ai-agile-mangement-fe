@@ -1,0 +1,14 @@
+.backdrop { align-items: center; background: rgba(24, 32, 31, .42); display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 20; }
+.dialog { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 70px rgba(24, 32, 31, .22); max-width: 430px; padding: 27px; position: relative; width: 100%; }
+.close { background: transparent; border: 0; color: var(--muted); font-size: 24px; line-height: 1; padding: 3px; position: absolute; right: 17px; top: 15px; }
+.kicker { color: #89948c; font-size: 9px; font-weight: 700; letter-spacing: .12em; margin: 0 0 9px; }
+h2 { color: var(--ink); font-family: var(--display); font-size: 23px; letter-spacing: -.7px; margin: 0 0 8px; }
+.description { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0 0 21px; }
+.primary, .secondary { align-items: center; border: 0; border-radius: 6px; display: flex; font-size: 12px; font-weight: 700; gap: 7px; justify-content: center; padding: 11px 15px; width: 100%; }
+.primary { background: var(--ink); color: #fff; }
+.secondary { background: #edf2e9; color: var(--ink); }
+.form { display: grid; gap: 7px; }
+.form label { color: #43504a; font-size: 11px; font-weight: 700; margin-top: 7px; }
+.form input, .form textarea, .form select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; resize: vertical; width: 100%; }
+.form input:focus, .form textarea:focus, .form select:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
+.form .primary { margin-top: 10px; }
