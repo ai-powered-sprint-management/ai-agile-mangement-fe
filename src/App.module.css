@@ -6,6 +6,14 @@
 .breadcrumb strong { color: var(--ink); font-weight: 700; }
 .topActions, .search, .sectionActions, .sprintMeta { align-items: center; display: flex; }
 .topActions { gap: 14px; }
+.profile { align-items: center; display: flex; gap: 8px; }
+.profileAvatar { align-items: center; background: #e7efc7; border-radius: 50%; color: #526126; display: flex; font-size: 10px; font-weight: 700; height: 28px; justify-content: center; width: 28px; }
+.profileCopy { display: flex; flex-direction: column; min-width: 90px; }
+.profileCopy strong { color: var(--ink); font-size: 11px; }
+.profileCopy small { color: var(--muted); font-size: 9px; margin-top: 2px; }
+.personaSelect { color: var(--muted); font-size: 11px; max-width: 130px; }
+.personaSelect:before, .personaSelect:after { border-bottom: 0 !important; }
+.logoutButton { color: var(--muted); font-size: 11px; min-width: auto; padding: 5px 2px; text-transform: none; }
 .search { background: #fff; border: 1px solid var(--line); border-radius: 6px; color: #89918d; gap: 7px; padding: 7px 10px; }
 .search input { border: 0; color: var(--ink); font: inherit; outline: 0; width: 125px; }
 .search input::placeholder { color: #a4aaa7; }
@@ -42,4 +50,4 @@ h1 { color: var(--ink); font-family: var(--display); font-size: clamp(28px, 3.2v
 .dialogForm input, .dialogForm select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; width: 100%; }
 .dialogForm input:focus, .dialogForm select:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
 .dialogPrimary { align-items: center; background: var(--ink); border: 0; border-radius: 6px; color: #fff; display: flex; font-size: 12px; font-weight: 700; gap: 7px; justify-content: center; margin-top: 10px; padding: 11px; }
-@media (max-width: 820px) { .appShell { display: block; } .topbar { height: 56px; padding: 0 18px; } .topActions { gap: 7px; } .search { padding: 6px; } .search input { width: 78px; } .newButton { padding: 8px; } .newButton svg { display: none; } .content { padding: 28px 18px 45px; } .intro { align-items: flex-start; flex-direction: column; gap: 19px; } .sprintBar { align-items: flex-start; flex-direction: column; gap: 13px; } .sprintMeta { width: 100%; } .metrics, .gridTop { grid-template-columns: 1fr; } .storySection { margin-top: 28px; } }
+@media (max-width: 820px) { .appShell { display: block; } .topbar { height: auto; min-height: 56px; padding: 10px 18px; } .topActions { flex-wrap: wrap; gap: 7px; justify-content: flex-end; } .profile { order: 3; width: 100%; } .search { padding: 6px; } .search input { width: 78px; } .newButton { padding: 8px; } .newButton svg { display: none; } .content { padding: 28px 18px 45px; } .intro { align-items: flex-start; flex-direction: column; gap: 19px; } .sprintBar { align-items: flex-start; flex-direction: column; gap: 13px; } .sprintMeta { width: 100%; } .metrics, .gridTop { grid-template-columns: 1fr; } .storySection { margin-top: 28px; } }

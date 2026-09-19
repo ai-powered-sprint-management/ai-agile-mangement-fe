@@ -1,7 +1,8 @@
-.page { background: #f5f6f2; color: var(--ink); min-height: 100vh; padding: 30px 5.5vw 55px; }
-.brand { align-items: center; color: var(--ink); display: flex; font-family: var(--display); font-size: 22px; font-weight: 700; gap: 10px; letter-spacing: -.5px; }
+.page { background: radial-gradient(circle at 12% 78%, rgba(215, 237, 143, .18), transparent 30%), linear-gradient(135deg, #f7f8f4 0%, #eef2eb 100%); color: var(--ink); min-height: 100vh; overflow: hidden; padding: 30px 5.5vw 55px; position: relative; }
+.page::before { background-image: linear-gradient(rgba(107, 126, 104, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(107, 126, 104, .06) 1px, transparent 1px); background-size: 38px 38px; content: ''; inset: 0; mask-image: linear-gradient(to right, black, transparent 58%); pointer-events: none; position: absolute; }
+.brand { align-items: center; color: var(--ink); display: flex; font-family: var(--display); font-size: 22px; font-weight: 700; gap: 10px; letter-spacing: -.5px; position: relative; z-index: 1; }
 .brandMark { align-items: center; background: var(--lime); border-radius: 8px; display: flex; font-size: 20px; height: 31px; justify-content: center; width: 31px; }
-.layout { align-items: center; display: grid; gap: clamp(50px, 9vw, 150px); grid-template-columns: minmax(0, 1fr) minmax(350px, 430px); margin: 6vh auto 0; max-width: 1120px; }
+.layout { align-items: center; display: grid; gap: clamp(50px, 9vw, 150px); grid-template-columns: minmax(0, 1fr) minmax(350px, 430px); margin: 6vh auto 0; max-width: 1120px; position: relative; z-index: 1; }
 .intro { max-width: 590px; }
 .signal { align-items: center; color: #71806e; display: flex; font-size: 10px; font-weight: 700; gap: 8px; letter-spacing: .13em; margin-bottom: 22px; }
 .signal svg { color: #9cad51; }
@@ -18,7 +19,7 @@ h1 em { color: #829b3f; font-style: normal; }
 .previewStats { align-items: center; color: #aebcb5; display: flex; font-size: 9px; gap: 6px; margin-top: 30px; }
 .previewStats b { color: #e9f3d3; font-family: var(--display); font-size: 20px; }
 .previewStats i { background: #d7ed8f; border-radius: 50%; height: 7px; margin-left: 18px; width: 7px; }
-.formPanel { background: #fff; border: 1px solid #e2e7df; border-radius: 10px; box-shadow: 0 15px 40px rgba(32, 42, 41, .06); padding: 36px 37px; }
+.formPanel { background: rgba(255, 255, 255, .92); border: 1px solid rgba(226, 231, 223, .95); border-radius: 14px; box-shadow: 0 24px 60px rgba(32, 42, 41, .1), 0 2px 4px rgba(32, 42, 41, .04); padding: 36px 37px; }
 .formIntro .kicker { color: #87918b; font-size: 10px; font-weight: 700; letter-spacing: .13em; margin: 0 0 11px; }
 .formIntro h2 { font-family: var(--display); font-size: 25px; letter-spacing: -.8px; margin: 0 0 7px; }
 .formIntro > p:not(.kicker) { color: var(--muted); font-size: 12px; margin: 0; }
@@ -31,9 +32,13 @@ h1 em { color: #829b3f; font-style: normal; }
 .separator { align-items: center; color: #a5ada7; display: flex; font-size: 10px; gap: 10px; margin: 23px 0; }
 .separator::before, .separator::after { background: #e7ebe5; content: ''; flex: 1; height: 1px; }
 form label { color: #43504a; display: block; font-size: 11px; font-weight: 700; margin: 0 0 7px; }
-form input { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font-size: 12px; margin-bottom: 18px; outline: 0; padding: 11px 12px; width: 100%; }
+form input { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 7px; color: var(--ink); font-size: 12px; margin-bottom: 18px; outline: 0; padding: 12px; width: 100%; }
 form input:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
 form input::placeholder { color: #a8b0aa; }
+.passwordField { position: relative; }
+.passwordField input { padding-right: 42px; }
+.passwordToggle { align-items: center; background: transparent; border: 0; color: #87918b; display: flex; justify-content: center; padding: 5px; position: absolute; right: 8px; top: 4px; }
+.passwordToggle:hover { color: var(--ink); }
 .error { background: #fff0eb; border-radius: 4px; color: #b65e42; font-size: 10px; margin: -4px 0 14px; padding: 8px 9px; }
 .submit { background: var(--ink); color: #fff; gap: 7px; padding: 12px; }
 .submit:hover { background: #2c3a38; }

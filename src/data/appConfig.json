@@ -1,6 +1,6 @@
 {
   "app": { "name": "Orbit", "tagline": "AI-powered sprint management", "workspace": "Northstar platform" },
-  "auth": { "demoUserId": "suraj", "demoPassword": "1234", "ssoLabel": "Continue with SSO", "ssoAvailable": false },
+  "auth": { "primaryPersona": "tester", "personas": ["tester", "suraj"], "ssoLabel": "Continue with SSO", "ssoAvailable": false },
   "api": { "baseUrl": "http://localhost:8000/api", "project": "/projects/current", "sprint": "/sprints/current", "stories": "/stories", "summary": "/ai/sprint-summary", "planning": "/ai/sprint-plan" },
   "navigation": [
     { "label": "Overview", "icon": "layout-dashboard" },

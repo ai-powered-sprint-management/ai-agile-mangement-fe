@@ -1,23 +1,30 @@
 import { useState } from 'react'
 import Button from '@mui/material/Button'
 import Icon from '../../../components/Icon'
+import { login } from '../../../data/api'
 import styles from './LoginPage.module.css'
 
 function LoginPage({ config, onLogin }) {
   const [userId, setUserId] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [ssoMessage, setSsoMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setSsoMessage('')
-    if (userId === config.auth.demoUserId && password === config.auth.demoPassword) {
+    setIsSubmitting(true)
+    try {
+      const profile = await login(userId, password)
       setError('')
-      onLogin()
-      return
+      onLogin(profile)
+    } catch {
+      setError('Enter the correct user ID and password to continue.')
+    } finally {
+      setIsSubmitting(false)
     }
-    setError('Enter the correct user ID and password to continue.')
   }
 
   function handleSso() {
@@ -43,9 +50,9 @@ function LoginPage({ config, onLogin }) {
           <label htmlFor="user-id">User ID</label>
           <input id="user-id" type="text" value={userId} onChange={(event) => setUserId(event.target.value)} placeholder="Enter your user ID" autoComplete="username" />
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" />
+          <div className={styles.passwordField}><input id="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" /><button className={styles.passwordToggle} type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'}><Icon name={showPassword ? 'eye-off' : 'eye'} size={16} /></button></div>
           {error && <p className={styles.error} role="alert">{error}</p>}
-          <Button className={styles.submit} variant="contained" type="submit" fullWidth>Sign in <span>→</span></Button>
+          <Button className={styles.submit} variant="contained" type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Signing in...' : <>Sign in <span>→</span></>}</Button>
         </form>
         <p className={styles.footer}>Secure workspace access for your delivery team.</p>
       </div>

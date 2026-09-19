@@ -24,9 +24,13 @@ The application is a decision-support system. AI recommendations are intended to
 
 ## Current Frontend Features
 
-- Login page with working demo credentials:
-  - User ID: `suraj`
-  - Password: `1234`
+- Database-backed login through the FastAPI backend
+- Development personas:
+  - `tester` / `tester123` (`Sprint Tester`, Tester)
+  - `suraj` / `1234` (`Suraj Maurya`, Admin)
+- Authenticated profile information in the header
+- Logout action with persisted browser session state
+- Header dropdown for switching the displayed persona across all seeded team members
 - Dummy SSO button ready for future identity-provider integration
 - Sprint overview dashboard
 - Sprint progress, capacity, confidence, and velocity views
@@ -40,7 +44,7 @@ The application is a decision-support system. AI recommendations are intended to
   - AI / ML
 - Team member names, roles, initials, and availability status
 - Reusable dialogs for notifications, workspace information, settings, and member details
-- Material UI theme and controls combined with module-scoped CSS
+- Material UI theme, controls, and MUI X Charts combined with module-scoped CSS
 - Centralized mock data and API paths in `src/data/appConfig.json`
 
 ## RAG Assistant: Planned Frontend Integration
@@ -138,6 +142,7 @@ src/
 - React 19
 - Vite
 - Material UI
+- MUI X Charts
 - Emotion for Material UI styling support
 - Lucide React for icons
 - CSS Modules for reusable component styling
@@ -158,12 +163,14 @@ Open the local URL printed by Vite, usually:
 http://localhost:5173
 ```
 
-Sign in with:
+Start the backend first, then sign in with either development account:
 
 ```text
-User ID: suraj
-Password: 1234
+User ID: tester
+Password: tester123
 ```
+
+The header shows the authenticated profile. The member selector changes the displayed working persona for UI testing; it does not change the logged-in account.
 
 ## Available Scripts
 
@@ -174,15 +181,17 @@ npm run preview   # Preview the production build locally
 npm run lint      # Run ESLint
 ```
 
-## API Integration Plan
+## API Integration
 
-The current UI uses local JSON data so the frontend can be demonstrated before the backend and AI services are complete. When the FastAPI service is ready:
+The frontend loads stories and teams from the FastAPI service after login. The default API URL is `http://localhost:8000/api`; override it with `VITE_API_URL` in a frontend `.env` file.
 
-1. Replace mock data loading with API requests.
-2. Keep endpoint paths in `src/data/appConfig.json` or move them to environment variables.
-3. Add authentication token handling after the login API is available.
-4. Connect project, sprint, story, team, report, AI planning, and RAG responses to their respective UI components.
-5. Preserve loading, error, empty, and permission states for each workflow.
+The remaining local JSON values provide fallback dashboard content and visual configuration. The current workflow is:
+
+1. Login through `POST /api/auth/login`.
+2. Load stories through `GET /api/stories`.
+3. Load team members through `GET /api/teams`.
+4. Create stories through `POST /api/stories`.
+5. Preserve loading, error, empty, and permission states as more endpoints are connected.
 
 Current endpoint placeholders:
 
