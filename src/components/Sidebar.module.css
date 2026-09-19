@@ -1,19 +1,19 @@
-.sidebar { background: var(--ink); color: #c9d0db; display: flex; flex-direction: column; min-height: 100vh; padding: 25px 18px 18px; width: 238px; box-sizing: border-box; }
+.sidebar { background: radial-gradient(circle at 20% 7%, rgba(168, 227, 212, .16), transparent 28%), linear-gradient(155deg, #17221f 0%, #182b2b 58%, #1b2935 100%); color: #c9d0db; display: flex; flex-direction: column; min-height: 100vh; padding: 25px 18px 18px; width: 238px; box-sizing: border-box; }
 .brand { align-items: center; color: #fff; display: flex; font-family: var(--display); font-size: 22px; font-weight: 700; gap: 10px; letter-spacing: -.5px; padding: 0 10px 39px; }
 .brandMark { align-items: center; background: var(--lime); border-radius: 8px; color: var(--ink); display: flex; font-family: var(--display); font-size: 20px; height: 29px; justify-content: center; width: 29px; }
 .workspaceLabel, .navLabel { color: #758091; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .workspaceLabel { padding: 0 10px 9px; }
-.workspaceButton { align-items: center; background: #242b35; border: 1px solid #343c48; border-radius: 7px; color: #eef1f5; display: flex; font: inherit; gap: 9px; padding: 8px 9px; text-align: left; width: 100%; }
+.workspaceButton { align-items: center; background: linear-gradient(110deg, rgba(61, 96, 87, .7), rgba(40, 57, 70, .75)); border: 1px solid rgba(157, 206, 193, .18); border-radius: 7px; color: #eef1f5; display: flex; font: inherit; gap: 9px; padding: 8px 9px; text-align: left; width: 100%; }
 .workspaceAvatar, .userAvatar { align-items: center; background: #c9d8ff; border-radius: 5px; color: #29478e; display: flex; font-size: 10px; font-weight: 800; height: 24px; justify-content: center; width: 24px; }
 .chevron { color: #85909e; font-size: 16px; margin-left: auto; }
 .nav { display: grid; gap: 4px; margin-top: 34px; }
 .navLabel { margin: 0 10px 10px; }
 .navItem, .settings { align-items: center; background: transparent; border: 0; border-radius: 7px; color: #909baa; display: flex; font: inherit; gap: 11px; padding: 10px; text-align: left; width: 100%; }
-.navItem:hover, .settings:hover, .navItem.active { background: #2b333e; color: #fff; }
+.navItem:hover, .settings:hover, .navItem.active { background: linear-gradient(90deg, rgba(91, 147, 133, .26), rgba(64, 91, 111, .24)); color: #fff; }
 .navItem.active { box-shadow: inset 3px 0 0 var(--lime); }
 .count { color: #7f8995; font-size: 12px; margin-left: auto; }
 .sidebarBottom { margin-top: auto; }
-.aiCallout { background: #27313b; border: 1px solid #35414c; border-radius: 9px; padding: 13px; }
+.aiCallout { background: linear-gradient(145deg, rgba(58, 95, 86, .82), rgba(36, 53, 67, .92)); border: 1px solid rgba(168, 227, 212, .2); border-radius: 9px; box-shadow: 0 10px 24px rgba(0, 0, 0, .12); padding: 13px; }
 .aiIcon { align-items: center; background: #d7ec9c; border-radius: 5px; color: #27331b; display: flex; height: 27px; justify-content: center; margin-bottom: 12px; width: 27px; }
 .aiCallout strong { color: #f5f7f8; display: block; font-size: 12px; }
 .aiCallout p { color: #929eaa; font-size: 11px; line-height: 1.45; margin: 5px 0 13px; }
