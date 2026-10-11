@@ -49,11 +49,11 @@ function TeamManagement({ profile, projects, teams, onRefresh }) {
     const form = new FormData(event.currentTarget)
     setAddError('')
     try {
-      await createTeamMember({ project_id: form.get('project_id'), team_id: form.get('team_id'), name: form.get('name'), role: form.get('role'), initials: form.get('initials'), status: form.get('status') }, profile)
+      await createTeamMember({ project_id: form.get('project_id'), team_id: form.get('team_id'), name: form.get('name'), role: form.get('role'), initials: form.get('initials'), status: form.get('status') === 'available' ? 'Available' : 'In a sprint' }, profile)
       await onRefresh()
       setIsAddOpen(false)
-    } catch {
-      setAddError('Unable to add this member. Check the project and team selection.')
+    } catch (error) {
+      setAddError(error.message.includes('401') ? 'Your session expired. Sign in again and retry.' : 'Unable to add this member. Check the project and team selection.')
     }
   }
 

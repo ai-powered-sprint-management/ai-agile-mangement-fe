@@ -3,7 +3,13 @@ import config from './appConfig.json'
 const baseUrl = import.meta.env.VITE_API_URL || config.api.baseUrl
 
 async function request(path, options = {}) {
-  const response = await fetch(`${baseUrl}${path}`, { headers: { 'Content-Type': 'application/json', ...options.headers }, ...options })
+  let token
+  try { token = JSON.parse(localStorage.getItem('orbit-profile'))?.access_token } catch { token = undefined }
+  const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } })
+  if (response.status === 401 && path !== '/auth/login') {
+    localStorage.removeItem('orbit-profile')
+    window.dispatchEvent(new Event('orbit-auth-expired'))
+  }
   if (!response.ok) throw new Error(`API request failed: ${response.status}`)
   if (response.status === 204) return null
   return response.json()
@@ -17,6 +23,10 @@ export function getStories() {
   return request(config.api.stories)
 }
 
+export function getSprint() {
+  return request('/sprints/current')
+}
+
 export function getTeams() {
   return request('/teams')
 }
@@ -26,7 +36,7 @@ export function getProjects() {
 }
 
 function adminRequest(path, profile, options = {}) {
-  return request(path, { ...options, headers: { 'X-User-Role': profile.role, ...options.headers } })
+  return request(path, { ...options, headers: { ...options.headers } })
 }
 
 export function deleteTeamMember(memberId, profile) {
@@ -43,4 +53,12 @@ export function assignTeamMember(memberId, projectId, teamId, profile) {
 
 export function createStory(story) {
   return request(config.api.stories, { method: 'POST', body: JSON.stringify(story) })
+}
+
+export function requestPlanning(question, context = {}) {
+  return request('/rag/query', { method: 'POST', body: JSON.stringify({ question, ...context }) })
+}
+
+export function getTaskStatus(taskId) {
+  return request(`/tasks/${taskId}`)
 }
