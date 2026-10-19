@@ -5,12 +5,23 @@ const baseUrl = import.meta.env.VITE_API_URL || config.api.baseUrl
 async function request(path, options = {}) {
   let token
   try { token = JSON.parse(localStorage.getItem('orbit-profile'))?.access_token } catch { token = undefined }
-  const response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } })
+  let response
+  try {
+    response = await fetch(`${baseUrl}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers } })
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error('Cannot reach the API server. Start the backend and try again.', { cause: error })
+    }
+    throw error
+  }
   if (response.status === 401 && path !== '/auth/login') {
     localStorage.removeItem('orbit-profile')
     window.dispatchEvent(new Event('orbit-auth-expired'))
   }
-  if (!response.ok) throw new Error(`API request failed: ${response.status}`)
+  if (!response.ok) {
+    if (response.status === 401 && path === '/auth/login') throw new Error('Incorrect user ID or password.')
+    throw new Error(`API request failed: ${response.status}`)
+  }
   if (response.status === 204) return null
   return response.json()
 }
