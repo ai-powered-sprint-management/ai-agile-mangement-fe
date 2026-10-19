@@ -1,7 +1,7 @@
 .card { background: radial-gradient(circle at 92% 8%, rgba(168, 227, 212, .28), transparent 32%), linear-gradient(135deg, #182522, #1c3440 72%, #213849); border: 1px solid rgba(168, 227, 212, .12); border-radius: 10px; box-shadow: 0 10px 25px rgba(24, 43, 43, .16); color: #fff; padding: 18px 19px; }
 .heading { align-items: center; color: #b7c0b7; display: flex; font-size: 9px; font-weight: 700; gap: 8px; letter-spacing: .11em; }
 .aiIcon { align-items: center; background: var(--lime); border-radius: 4px; color: var(--ink); display: flex; height: 24px; justify-content: center; width: 24px; }
-h2 { font-family: var(--display); font-size: 20px; letter-spacing: -.5px; line-height: 1.1; margin: 16px 0 8px; }
+.card h2 { color: #fff; font-family: var(--display); font-size: 20px; letter-spacing: -.5px; line-height: 1.1; margin: 16px 0 8px; }
 .card > p { color: #aeb8b4; font-size: 11px; line-height: 1.55; margin-bottom: 15px; }
 .signals { border-top: 1px solid #3b444b; display: flex; gap: 31px; padding-top: 13px; }
 .signals small, .signals strong { display: block; }

@@ -20,8 +20,8 @@ function LoginPage({ config, onLogin }) {
       const profile = await login(userId, password)
       setError('')
       onLogin(profile)
-    } catch {
-      setError('Enter the correct user ID and password to continue.')
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Unable to sign in. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -35,12 +35,6 @@ function LoginPage({ config, onLogin }) {
   return <main className={styles.page}>
     <div className={styles.brand}><span className={styles.brandMark}>O</span><span>{config.app.name}</span></div>
     <section className={styles.layout}>
-      <div className={styles.intro}>
-        <div className={styles.signal}><Icon name="sparkles" size={16} /> AI-POWERED AGILE WORKSPACE</div>
-        <h1>Make every sprint<br /><em>move smarter.</em></h1>
-        <p>Bring your backlog, team rhythm, and intelligent planning signals into one focused workspace.</p>
-        <div className={styles.preview}><div className={styles.previewTop}><span></span><span></span><span></span><small>SPRINT 24 · ON TRACK</small></div><div className={styles.previewBody}><div className={styles.previewLine}></div><div className={styles.previewLineShort}></div><div className={styles.previewStats}><b>68%</b><span> sprint progress</span><i></i><b>81%</b><span> capacity planned</span></div></div></div>
-      </div>
       <div className={styles.formPanel}>
         <div className={styles.formIntro}><p className={styles.kicker}>WELCOME BACK</p><h2>Sign in to {config.app.name}</h2><p>Continue to your {config.project.name} workspace.</p></div>
         <Button className={styles.ssoButton} variant="outlined" fullWidth onClick={handleSso}><span className={styles.ssoIcon}>S</span>{config.auth.ssoLabel}<span className={styles.arrow}>→</span></Button>
@@ -55,6 +49,12 @@ function LoginPage({ config, onLogin }) {
           <Button className={styles.submit} variant="contained" type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Signing in...' : <>Sign in <span>→</span></>}</Button>
         </form>
         <p className={styles.footer}>Secure workspace access for your delivery team.</p>
+      </div>
+      <div className={styles.intro}>
+        <div className={styles.signal}><Icon name="sparkles" size={16} /> AI-POWERED AGILE WORKSPACE</div>
+        <h1>Make every sprint<br /><em>move smarter.</em></h1>
+        <p>Bring your backlog, team rhythm, and intelligent planning signals into one focused workspace.</p>
+        <div className={styles.art} aria-hidden="true" />
       </div>
     </section>
   </main>
