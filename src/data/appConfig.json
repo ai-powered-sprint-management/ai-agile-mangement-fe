@@ -4,8 +4,9 @@
   "api": { "baseUrl": "http://localhost:8000/api", "project": "/projects/current", "sprint": "/sprints/current", "stories": "/stories", "summary": "/ai/sprint-summary", "planning": "/ai/sprint-plan" },
   "navigation": [
     { "label": "Overview", "icon": "layout-dashboard" },
-    { "label": "Backlog", "icon": "layers", "count": 24 },
-    { "label": "Sprints", "icon": "gauge", "count": 3 },
+    { "label": "Backlog", "icon": "layers" },
+    { "label": "Requirements planner", "icon": "sparkles" },
+    { "label": "Sprints", "icon": "gauge" },
     { "label": "Reports", "icon": "chart-no-axes-combined" },
     { "label": "Team", "icon": "users" }
   ],

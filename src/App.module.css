@@ -47,7 +47,18 @@ h1 { background: linear-gradient(110deg, #18201f 20%, #35635a 67%, #6f8e43 100%)
 .sectionHeading { align-items: flex-end; display: flex; justify-content: space-between; margin-bottom: 15px; }
 .sectionHeading h2 { color: var(--ink); font-family: var(--display); font-size: 22px; letter-spacing: -.7px; margin-bottom: 0; }
 .sectionHeading h2 span { background: #e5e9e5; border-radius: 12px; color: var(--muted); font-family: var(--body); font-size: 11px; margin-left: 5px; padding: 3px 7px; vertical-align: middle; }
-.filterButton { align-items: center; background: rgba(255, 255, 255, .8); border: 1px solid var(--line); border-radius: 7px; color: var(--muted); display: flex; font-size: 11px; gap: 7px; padding: 8px 11px; }
+.dataError { background: #fff0ec; border: 1px solid #f1c7bb; border-radius: 7px; color: #a34832; font-size: 12px; margin: 12px 0; padding: 11px 13px; }
+.dataLoading { color: var(--muted); font-size: 12px; padding: 18px; text-align: center; }
+.sectionActions { gap: 7px; }
+.storyPreviewFooter { align-items: center; background: rgba(255, 255, 255, .72); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; color: var(--muted); display: flex; font-size: 10px; justify-content: space-between; padding: 9px 14px; }
+.storyPreviewFooter button { align-items: center; background: transparent; border: 0; color: #35654d; cursor: pointer; display: inline-flex; font: inherit; font-weight: 700; gap: 4px; padding: 3px; }
+.storyPreviewFooter button:hover { color: var(--ink); }
+.priorityFilters { align-items: center; display: flex; gap: 5px; }
+.filterPill { background: rgba(255, 255, 255, .8); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; font: inherit; font-size: 10px; font-weight: 600; padding: 5px 10px; transition: background .2s, border-color .2s, color .2s; }
+.filterPill:hover { background: #fff; border-color: #b7c8be; color: var(--ink); }
+.filterPillActive { background: #e7f2eb; border-color: #b7d2c0; color: #35654d; }
+.resetFilterButton { color: var(--muted); height: 30px; width: 30px; }
+.resetFilterButton:hover { background: #edf1ed; color: var(--ink); }
 .dialogForm { display: grid; gap: 7px; }
 .dialogForm label { color: #43504a; font-size: 11px; font-weight: 700; margin-top: 5px; }
 .dialogForm input, .dialogForm select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; width: 100%; }

@@ -18,7 +18,7 @@ The frontend supports the following dissertation objectives and functional areas
 - Intelligent sprint planning interface
 - Sprint analytics and velocity visualization
 - AI-generated sprint summary interface
-- Future Retrieval-Augmented Generation (RAG) assistant interface
+- Project-grounded Retrieval-Augmented Generation (RAG) assistant
 
 The application is a decision-support system. AI recommendations are intended to support discussion and planning; Scrum Masters, project managers, and developers remain responsible for final decisions.
 
@@ -36,7 +36,8 @@ The application is a decision-support system. AI recommendations are intended to
 - Sprint progress, capacity, confidence, and velocity views
 - Story search and priority filtering
 - Create-story dialog with local state
-- Planning assistant dialog placeholder
+- Planning assistant dialog with source-grounded answers from the backend
+- Requirements planner for Word `.docx` uploads, target delivery dates, proposed stories, capacity estimates, and reviewed backlog creation
 - Team directory with:
   - Frontend Development
   - Backend Development
@@ -47,65 +48,13 @@ The application is a decision-support system. AI recommendations are intended to
 - Material UI theme, controls, and MUI X Charts combined with module-scoped CSS
 - Centralized mock data and API paths in `src/data/appConfig.json`
 
-## RAG Assistant: Planned Frontend Integration
+## AI Planning and Requirements Planner
 
-RAG, or Retrieval-Augmented Generation, will allow the assistant to answer Agile planning questions using project-specific context instead of relying only on a general language model.
+The planning assistant sends questions to the backend RAG endpoint and displays the generated answer. The Requirements planner accepts a Word business requirements document, a target completion date, and a sprint length; it shows proposed stories and a team/resource estimate before the user approves stories for the backlog.
 
-### Intended User Experience
+The AI provider key belongs only in the backend `.env`. The backend sends requirement text and planning questions to the configured OpenAI-compatible provider. See the backend README for provider configuration, assumptions, and limitations.
 
-The future frontend should provide an **AI Planning Assistant** with:
-
-1. A chat or question input for queries such as:
-   - “Which backlog stories are suitable for the next sprint?”
-   - “Why was this story estimated at 8 points?”
-   - “Summarize the risks in the current sprint.”
-   - “Find previous stories similar to this requirement.”
-2. Source references for retrieved project documents, stories, sprint reports, and historical decisions.
-3. Context badges showing the project, sprint, and documents used for the answer.
-4. Clear loading, empty, error, and unavailable states.
-5. Feedback controls so a user can mark a recommendation useful or incorrect.
-6. Human approval before applying an AI-generated plan, priority, or estimate.
-
-### Suggested Frontend API Contract
-
-The backend can later expose endpoints such as:
-
-```text
-POST /api/rag/query
-POST /api/rag/feedback
-GET  /api/rag/sources/{responseId}
-POST /api/rag/ingestion/preview
-GET  /api/rag/health
-```
-
-Suggested request shape:
-
-```json
-{
-  "question": "Which stories are suitable for the next sprint?",
-  "projectId": "NSP",
-  "sprintId": "sprint-24",
-  "conversationId": "optional-conversation-id"
-}
-```
-
-Suggested response shape:
-
-```json
-{
-  "answer": "The strongest candidates are NSP-241 and NSP-238...",
-  "responseId": "rag-response-id",
-  "confidence": "medium",
-  "sources": [
-    { "id": "source-1", "title": "Sprint 23 report", "type": "sprint_report" }
-  ],
-  "recommendations": [
-    { "storyId": "NSP-241", "reason": "Fits remaining capacity and has high priority" }
-  ]
-}
-```
-
-The frontend implementation can be added later without changing the dashboard structure. The API base URL and related endpoint placeholders are already centralized in `src/data/appConfig.json`.
+The planner's estimate currently uses latest sprint capacity and member `Available` / `In a sprint` statuses. It does not account for individual allocation, holidays, leave, task dependencies, or historical velocity variance.
 
 ## Project Structure
 

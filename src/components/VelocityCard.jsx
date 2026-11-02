@@ -1,8 +1,12 @@
 import { BarChart } from '@mui/x-charts/BarChart'
 import styles from './VelocityCard.module.css'
 
-function VelocityCard({ data }) {
-  return <article className={styles.card}><div className={styles.heading}><div><p className={styles.kicker}>Team rhythm</p><h2>Velocity trend</h2></div><span className={styles.trend}>+12% <b>↗</b></span></div><BarChart
+function VelocityCard({ data, loading = false }) {
+  const firstValue = data[0]?.value || 0
+  const latestValue = data[data.length - 1]?.value || 0
+  const change = firstValue ? Math.round((latestValue - firstValue) / firstValue * 100) : 0
+  const trendLabel = `${change > 0 ? '+' : ''}${change}%`
+  return <article className={styles.card}><div className={styles.heading}><div><p className={styles.kicker}>Team rhythm</p><h2>Velocity trend</h2></div><span className={styles.trend}>{loading ? 'Loading…' : trendLabel} <b>{change >= 0 ? '↗' : '↘'}</b></span></div>{!loading && data.length === 0 ? <p>No sprint delivery history is available.</p> : <BarChart
     className={styles.chart}
     height={170}
     margin={{ top: 15, right: 5, bottom: 28, left: 5 }}
@@ -47,7 +51,7 @@ function VelocityCard({ data }) {
       },
     }}
     sx={{ '& .MuiChartsAxis-line': { stroke: '#dce7e0' }, '& .MuiChartsAxis-tick': { stroke: '#dce7e0' }, '& .MuiChartsGrid-line': { stroke: '#e4eee8', strokeDasharray: '3 4' }, '& .MuiBarElement-root': { rx: 4 }, '& .MuiBarElement-root:last-of-type': { filter: 'drop-shadow(0 3px 4px rgba(118, 151, 76, .25))' } }}
-  /> <div className={styles.legend}><span><i className={styles.currentDot}></i> Story points delivered</span><span>Last 5 sprints</span></div></article>
+  />} <div className={styles.legend}><span><i className={styles.currentDot}></i> Story points delivered</span><span>Last {data.length || 5} sprints</span></div></article>
 }
 
 export default VelocityCard

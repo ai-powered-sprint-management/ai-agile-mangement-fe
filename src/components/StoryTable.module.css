@@ -17,6 +17,11 @@ td small { color: #9ba39f; font-size: 9px; margin-top: 4px; }
 .progress { background: #e7eff9; color: #4a719e; }.progress i { background: #6d9bd0; }
 .review { background: #f6ebd5; color: #967124; }.review i { background: #c99b38; }
 .todo { background: #eef0ee; color: #718078; }.todo i { background: #9da8a0; }
+.done { background: #e4f3e9; color: #2c7147; }.done i { background: #45ad70; }
 .aiSignal { color: #56816a; font-size: 10px; font-weight: 700; }
 .owner { align-items: center; background: #e4ecf5; border-radius: 50%; color: #486783; display: inline-flex; font-size: 9px; font-weight: 800; height: 25px; justify-content: center; width: 25px; }
+.assigneeSelect { background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font: inherit; font-size: 10px; max-width: 190px; padding: 6px 8px; }
+.assigneeSelect:focus-visible { border-color: #9bc8bc; outline: 2px solid rgba(71,130,111,.25); }
+.statusSelect { background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font: inherit; font-size: 10px; padding: 6px 8px; }
+.statusSelect:focus-visible { border-color: #9bc8bc; outline: 2px solid rgba(71,130,111,.25); }
 .empty { color: var(--muted); font-size: 12px; padding: 25px; text-align: center; }
