@@ -123,6 +123,22 @@ export function deleteSprint(sprintId) {
   return request(`/sprints/${sprintId}`, { method: 'DELETE' })
 }
 
+export function updateSprintDetails(sprintId, sprint) {
+  return request(`/sprints/${sprintId}`, { method: 'PUT', body: JSON.stringify(sprint) })
+}
+
+export function createImpediment(sprintId, impediment) {
+  return request(`/sprints/${sprintId}/impediments`, { method: 'POST', body: JSON.stringify(impediment) })
+}
+
+export function updateImpediment(impedimentId, impediment) {
+  return request(`/impediments/${impedimentId}`, { method: 'PUT', body: JSON.stringify(impediment) })
+}
+
+export function deleteImpediment(impedimentId) {
+  return request(`/impediments/${impedimentId}`, { method: 'DELETE' })
+}
+
 export function deleteStory(storyId) {
   return request(`/stories/${storyId}`, { method: 'DELETE' })
 }

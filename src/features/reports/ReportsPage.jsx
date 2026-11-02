@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { getProjectReport } from '../../data/api'
 import styles from './ReportsPage.module.css'
 
-function ReportsPage({ projects, projectsLoading, projectsError }) {
+function ReportsPage({ projects, projectsLoading, projectsError, defaultProjectId }) {
   const [projectId, setProjectId] = useState('')
   const [reportResult, setReportResult] = useState({ projectId: '', report: null, error: '' })
 
   const selectedProjectId = projects.some((project) => project.id === projectId)
     ? projectId
-    : projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
+    : projects.find((project) => project.id === defaultProjectId)?.id || projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
 
   useEffect(() => {
     if (!selectedProjectId) return undefined

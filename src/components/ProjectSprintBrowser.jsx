@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getProjectSprints, getSprintById, updateSprintResources, updateStory } from '../data/api'
+import {
+  createProject,
+  createSprint,
+  deleteProject,
+  deleteSprint,
+  getProjectSprints,
+  getSprintById,
+  updateProject,
+  updateSprint,
+  updateSprintResources,
+  updateStory,
+} from '../data/api'
 import Icon from './Icon'
 import StoryTable from './StoryTable'
 import styles from './ProjectSprintBrowser.module.css'
 
-function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams, teamsError, query }) {
+function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams, teamsError, query, isAdmin, onProjectsChange, defaultProjectId }) {
   const [projectId, setProjectId] = useState('')
   const [sprintSelection, setSprintSelection] = useState({ projectId: '', sprintId: '' })
   const [expandedSprintId, setExpandedSprintId] = useState('')
@@ -15,9 +26,13 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
   const [resourceSelection, setResourceSelection] = useState({ sprintId: '', memberIds: [] })
   const [savingResources, setSavingResources] = useState(false)
   const [resourceError, setResourceError] = useState('')
+  const [managementMode, setManagementMode] = useState('')
+  const [managementTarget, setManagementTarget] = useState(null)
+  const [managementError, setManagementError] = useState('')
+  const [savingManagement, setSavingManagement] = useState(false)
   const selectedProjectId = projects.some((project) => project.id === projectId)
     ? projectId
-    : projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
+    : projects.find((project) => project.id === defaultProjectId)?.id || projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
   const sprintListIsCurrent = sprintListResult.projectId === selectedProjectId
   const sprints = sprintListIsCurrent ? sprintListResult.sprints : []
   const loadingSprints = Boolean(selectedProjectId) && !sprintListIsCurrent
@@ -145,6 +160,102 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
     }
   }
 
+  function openManagementForm(mode, target = null) {
+    setManagementMode(mode)
+    setManagementTarget(target)
+    setManagementError('')
+  }
+
+  async function saveProject(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const payload = {
+      code: String(form.get('code')).trim(),
+      name: String(form.get('name')).trim(),
+      description: String(form.get('description')).trim(),
+    }
+    setSavingManagement(true)
+    setManagementError('')
+    try {
+      const saved = managementMode === 'project-edit'
+        ? await updateProject(managementTarget.id, payload)
+        : await createProject(payload)
+      const nextProjects = managementMode === 'project-edit'
+        ? projects.map((project) => project.id === saved.id ? saved : project)
+        : [...projects, saved]
+      onProjectsChange(nextProjects)
+      setProjectId(saved.id)
+      setManagementMode('')
+    } catch (requestError) {
+      setManagementError(requestError.message)
+    } finally {
+      setSavingManagement(false)
+    }
+  }
+
+  async function removeProject() {
+    if (!selectedProject || !window.confirm(`Delete ${selectedProject.name} and its project data?`)) return
+    setManagementError('')
+    try {
+      await deleteProject(selectedProject.id)
+      const nextProjects = projects.filter((project) => project.id !== selectedProject.id)
+      onProjectsChange(nextProjects)
+      setProjectId(nextProjects[0]?.id || '')
+      setSprintSelection({ projectId: '', sprintId: '' })
+      setSprintListResult({ projectId: '', sprints: [], error: '' })
+    } catch (requestError) {
+      setManagementError(requestError.message)
+    }
+  }
+
+  async function saveSprint(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const payload = {
+      name: String(form.get('name')).trim(),
+      start_date: form.get('start_date'),
+      end_date: form.get('end_date'),
+      capacity_points: Number(form.get('capacity_points')) || 0,
+      goal: String(form.get('goal')).trim(),
+    }
+    setSavingManagement(true)
+    setManagementError('')
+    try {
+      const saved = managementMode === 'sprint-edit'
+        ? await updateSprint(managementTarget.id, payload)
+        : await createSprint(selectedProjectId, payload)
+      setSprintListResult((current) => ({
+        ...current,
+        projectId: selectedProjectId,
+        sprints: managementMode === 'sprint-edit'
+          ? current.sprints.map((item) => item.id === saved.id ? { ...item, ...saved } : item)
+          : [saved, ...current.sprints],
+      }))
+      setSprintSelection({ projectId: selectedProjectId, sprintId: saved.id })
+      setManagementMode('')
+    } catch (requestError) {
+      setManagementError(requestError.message)
+    } finally {
+      setSavingManagement(false)
+    }
+  }
+
+  async function removeSprint(item) {
+    if (!window.confirm(`Delete ${item.name}? Stories will remain in the project backlog.`)) return
+    setManagementError('')
+    try {
+      await deleteSprint(item.id)
+      const remaining = sprints.filter((sprintItem) => sprintItem.id !== item.id)
+      setSprintListResult({ projectId: selectedProjectId, sprints: remaining, error: '' })
+      if (sprintId === item.id) {
+        setSprintSelection({ projectId: selectedProjectId, sprintId: remaining[0]?.id || '' })
+        setSprintDetailResult({ sprintId: '', sprint: null, error: '' })
+      }
+    } catch (requestError) {
+      setManagementError(requestError.message)
+    }
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
@@ -177,7 +288,26 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
             ))}
           </select>
         </label>
+        {isAdmin && (
+          <div className={styles.managementActions}>
+            <button type="button" onClick={() => openManagementForm('project-create')}>New project</button>
+            <button type="button" disabled={!selectedProject} onClick={() => openManagementForm('project-edit', selectedProject)}>Edit project</button>
+            <button type="button" disabled={!selectedProject} onClick={removeProject}>Delete project</button>
+          </div>
+        )}
       </section>
+
+      {isAdmin && managementMode.startsWith('project-') && (
+        <form className={styles.managementForm} onSubmit={saveProject}>
+          <h2>{managementMode === 'project-edit' ? 'Edit project' : 'Create project'}</h2>
+          <label>Project code<input name="code" minLength="2" maxLength="20" defaultValue={managementTarget?.code || ''} required /></label>
+          <label>Project name<input name="name" minLength="2" maxLength="120" defaultValue={managementTarget?.name || ''} required /></label>
+          <label>Description<textarea name="description" maxLength="2000" defaultValue={managementTarget?.description || ''} rows="3" /></label>
+          {managementError && <p role="alert" className={styles.error}>{managementError}</p>}
+          <div className={styles.managementActions}><button type="submit" disabled={savingManagement}>{savingManagement ? 'Saving…' : 'Save project'}</button><button type="button" onClick={() => setManagementMode('')}>Cancel</button></div>
+        </form>
+      )}
+      {managementError && !managementMode && <p role="alert" className={styles.error}>{managementError}</p>}
 
       {selectedProject && (
         <section className={styles.projectCard}>
@@ -187,6 +317,7 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
             <h2>{selectedProject.name}</h2>
             <p>{selectedProject.description}</p>
           </div>
+          {isAdmin && <button className={styles.managementButton} type="button" onClick={() => openManagementForm('project-edit', selectedProject)}>Edit</button>}
         </section>
       )}
 
@@ -196,17 +327,30 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
             <p className={styles.eyebrow}>Project timeline</p>
             <h2>All sprints <span>{sprints.length}</span></h2>
           </div>
+          {isAdmin && <div className={styles.managementActions}><button type="button" disabled={!selectedProjectId} onClick={() => openManagementForm('sprint-create')}>New sprint</button></div>}
           {loadingSprints && <span className={styles.loading}>Loading sprints…</span>}
         </div>
+        {isAdmin && managementMode.startsWith('sprint-') && (
+          <form className={styles.managementForm} onSubmit={saveSprint}>
+            <h2>{managementMode === 'sprint-edit' ? 'Edit sprint' : 'Create sprint'}</h2>
+            <label>Sprint name<input name="name" minLength="2" maxLength="80" defaultValue={managementTarget?.name || ''} required /></label>
+            <label>Start date<input name="start_date" type="date" defaultValue={managementTarget?.start_date || ''} required /></label>
+            <label>End date<input name="end_date" type="date" defaultValue={managementTarget?.end_date || ''} required /></label>
+            <label>Capacity points<input name="capacity_points" type="number" min="0" max="5000" defaultValue={managementTarget?.capacity_points || 0} required /></label>
+            <label>Sprint goal<input name="goal" maxLength="240" defaultValue={managementTarget?.goal || ''} required /></label>
+            {managementError && <p role="alert" className={styles.error}>{managementError}</p>}
+            <div className={styles.managementActions}><button type="submit" disabled={savingManagement}>{savingManagement ? 'Saving…' : 'Save sprint'}</button><button type="button" onClick={() => setManagementMode('')}>Cancel</button></div>
+          </form>
+        )}
         {sprints.length > 0 && (
           <div className={styles.sprintGrid}>
             {sprints.map((item) => (
+              <div className={styles.sprintManagementCard} key={item.id}>
               <button
                 className={`${styles.sprintOption} ${
                   sprintId === item.id ? styles.sprintOptionActive : ''
                 }`}
                 type="button"
-                key={item.id}
                 aria-pressed={sprintId === item.id}
                 onClick={() =>
                   setSprintSelection({
@@ -226,6 +370,8 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
                   {item.capacity_points} point capacity
                 </span>
               </button>
+              {isAdmin && <div className={styles.sprintManagement}><button type="button" onClick={() => openManagementForm('sprint-edit', item)}>Edit</button><button type="button" onClick={() => removeSprint(item)}>Delete</button></div>}
+              </div>
             ))}
           </div>
         )}
@@ -251,6 +397,7 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
               <span><strong>{sprint.capacity_points}</strong> capacity</span>
               <span>{sprint.start_date} – {sprint.end_date}</span>
             </div>
+            {isAdmin && <div className={styles.managementActions}><button type="button" onClick={() => openManagementForm('sprint-edit', sprint)}>Edit selected sprint</button></div>}
             <div className={styles.resourceAssignment}>
               <strong>Sprint resources</strong>
               {projectMembers.length ? (

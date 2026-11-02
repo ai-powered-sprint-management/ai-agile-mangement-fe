@@ -5,7 +5,7 @@ import styles from './BacklogPage.module.css'
 
 const pageSize = 50
 
-function BacklogPage({ projects, projectsLoading, projectsError, query }) {
+function BacklogPage({ projects, projectsLoading, projectsError, query, defaultProjectId }) {
   const [projectId, setProjectId] = useState('')
   const [status, setStatus] = useState('')
   const [priority, setPriority] = useState('')
@@ -17,7 +17,7 @@ function BacklogPage({ projects, projectsLoading, projectsError, query }) {
 
   const selectedProjectId = projects.some((project) => project.id === projectId)
     ? projectId
-    : projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
+    : projects.find((project) => project.id === defaultProjectId)?.id || projects.find((project) => project.code === 'NSP')?.id || projects[0]?.id || ''
 
   useEffect(() => {
     if (!selectedProjectId) return undefined

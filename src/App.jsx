@@ -80,6 +80,14 @@ function App() {
   const [projects, setProjects] = useState([]);
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [projectsError, setProjectsError] = useState("");
+  const [workspaceProjectId, setWorkspaceProjectId] = useState(() => localStorage.getItem("orbit-workspace-project-id") || "");
+  const [preferences, setPreferences] = useState(() => {
+    try {
+      return { compact: false, reducedMotion: false, ...JSON.parse(localStorage.getItem("orbit-preferences") || "{}") };
+    } catch {
+      return { compact: false, reducedMotion: false };
+    }
+  });
   const [dialog, setDialog] = useState(null);
   const [filter, setFilter] = useState("All");
   const [selectedPersona, setSelectedPersona] = useState(null);
@@ -155,22 +163,6 @@ function App() {
 
   useEffect(() => {
     if (!isAuthenticated) return;
-    getSprint()
-      .then((sprint) => {
-        setCurrentSprint(sprint);
-        setStoriesError("");
-        setStories(
-          sprint.stories.map((item) => ({
-            ...item,
-            id: item.key,
-            type: item.story_type,
-            owner: item.owner_initials,
-            ai: item.ai_signal,
-          }))
-        );
-      })
-      .catch((error) => setStoriesError(error.message))
-      .finally(() => setStoriesLoading(false));
     getTeams()
       .then((items) => {
         setTeams(normalizeTeams(items));
@@ -181,19 +173,17 @@ function App() {
       .then((items) => {
         setProjects(items);
         setProjectsError("");
-        const project = items.find((item) => item.code === "NSP") || items[0];
+        const project = items.find((item) => item.id === localStorage.getItem("orbit-workspace-project-id")) ||
+          items.find((item) => item.code === "NSP") || items[0];
         if (!project) {
           setOverviewReportError("No projects are available for the overview report.");
           setOverviewReportLoading(false);
           return;
         }
-        getProjectReport(project.id)
-          .then((report) => {
-            setOverviewReport(report);
-            setOverviewReportError("");
-          })
-          .catch((error) => setOverviewReportError(error.message))
-          .finally(() => setOverviewReportLoading(false));
+        if (project.id !== localStorage.getItem("orbit-workspace-project-id")) {
+          setWorkspaceProjectId(project.id);
+          localStorage.setItem("orbit-workspace-project-id", project.id);
+        }
       })
       .catch((error) => {
         setProjectsError(error.message);
@@ -202,6 +192,46 @@ function App() {
       })
       .finally(() => setProjectsLoading(false));
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !projects.some((project) => project.id === workspaceProjectId)) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      setStoriesLoading(true);
+      setOverviewReportLoading(true);
+      getSprint(workspaceProjectId)
+        .then((sprint) => {
+          if (!active) return;
+          setCurrentSprint(sprint);
+          setStoriesError("");
+          setStories(sprint.stories.map((item) => ({
+            ...item,
+            id: item.key,
+            type: item.story_type,
+            owner: item.owner_initials,
+            ai: item.ai_signal,
+          })));
+        })
+        .catch((error) => { if (active) setStoriesError(error.message); })
+        .finally(() => { if (active) setStoriesLoading(false); });
+      getProjectReport(workspaceProjectId)
+        .then((report) => {
+          if (!active) return;
+          setOverviewReport(report);
+          setOverviewReportError("");
+        })
+        .catch((error) => { if (active) setOverviewReportError(error.message); })
+        .finally(() => { if (active) setOverviewReportLoading(false); });
+    });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isAuthenticated, projects, workspaceProjectId]);
+
+  useEffect(() => {
+    localStorage.setItem("orbit-preferences", JSON.stringify(preferences));
+  }, [preferences]);
 
   useEffect(() => {
     function handleAuthExpired() {
@@ -229,6 +259,26 @@ function App() {
     localStorage.removeItem("orbit-profile");
     setProfile(null);
     setSelectedPersona(null);
+  }
+
+  function changeWorkspace(event) {
+    event.preventDefault();
+    const nextProjectId = new FormData(event.currentTarget).get("project_id");
+    if (!projects.some((project) => project.id === nextProjectId)) return;
+    setWorkspaceProjectId(nextProjectId);
+    localStorage.setItem("orbit-workspace-project-id", nextProjectId);
+    setDialog(null);
+  }
+
+  function updateProjects(nextProjects) {
+    setProjects(nextProjects);
+    if (!nextProjects.some((project) => project.id === workspaceProjectId)) {
+      const nextProject = nextProjects.find((project) => project.code === "NSP") || nextProjects[0];
+      const nextProjectId = nextProject?.id || "";
+      setWorkspaceProjectId(nextProjectId);
+      if (nextProjectId) localStorage.setItem("orbit-workspace-project-id", nextProjectId);
+      else localStorage.removeItem("orbit-workspace-project-id");
+    }
   }
 
   async function addStory(event) {
@@ -305,7 +355,7 @@ function App() {
   }
 
   return (
-    <div className={styles.appShell}>
+    <div className={`${styles.appShell} ${preferences.compact ? styles.compactMode : ""} ${preferences.reducedMotion ? styles.reducedMotion : ""}`}>
       <Sidebar
         config={config}
         activeItem={activeItem}
@@ -315,6 +365,7 @@ function App() {
         }}
         onAction={setDialog}
         isAdmin={profile.role === "Admin"}
+        workspaceName={projects.find((project) => project.id === workspaceProjectId)?.name}
         collapsed={sidebarCollapsed}
         mobileOpen={mobileSidebarOpen}
         onToggle={() => setSidebarCollapsed((current) => !current)}
@@ -331,7 +382,7 @@ function App() {
               <Icon name="menu" size={19} />
             </IconButton>
             <div className={styles.breadcrumb}>
-              <span>{config.project.name}</span>
+              <span>{projects.find((project) => project.id === workspaceProjectId)?.name || config.project.name}</span>
               <b>/</b>
               <strong>{activeItem}</strong>
             </div>
@@ -351,7 +402,7 @@ function App() {
               onClick={() => setDialog("notifications")}
               aria-label="Notifications"
             >
-              <span className={styles.notificationDot}></span>◌
+              {currentSprint?.impediments?.some((item) => !item.resolved) && <span className={styles.notificationDot}></span>}◌
             </IconButton>
             <div className={styles.profile}>
               <span className={styles.profileAvatar}>
@@ -408,16 +459,20 @@ function App() {
         </header>
         {activeItem === "Backlog" ? (
           <BacklogPage
+            key={workspaceProjectId}
             projects={projects}
             projectsLoading={projectsLoading}
             projectsError={projectsError}
             query={query}
+            defaultProjectId={workspaceProjectId}
           />
         ) : activeItem === "Reports" ? (
           <ReportsPage
+            key={workspaceProjectId}
             projects={projects}
             projectsLoading={projectsLoading}
             projectsError={projectsError}
+            defaultProjectId={workspaceProjectId}
           />
         ) : activeItem === "Team management" && profile.role === "Admin" ? (
           <TeamManagement
@@ -454,17 +509,21 @@ function App() {
           )
         ) : activeItem === "Sprints" ? (
           <ProjectSprintBrowser
+            key={workspaceProjectId}
             projects={projects}
             projectsLoading={projectsLoading}
             query={query}
             projectsError={projectsError}
             teams={teams}
             teamsError={teamsError}
+            isAdmin={profile.role === "Admin"}
+            onProjectsChange={updateProjects}
+            defaultProjectId={workspaceProjectId}
           />
         ) : activeItem === "Review" ||
           activeItem === "Retrospective" ||
           activeItem === "Impediments" ? (
-          <ScrumCeremonyView activeItem={activeItem} />
+          <ScrumCeremonyView activeItem={activeItem} projectId={workspaceProjectId} />
         ) : (
           <div className={styles.content}>
             <section className={styles.intro}>
@@ -690,12 +749,50 @@ function App() {
             onClose={() => setDialog(null)}
           />
         )}
-        {dialog === "notifications" && (
-          <InfoDialog
-            title="Notifications"
-            description="You are all caught up. There are no new sprint alerts right now."
+        {dialog === "workspace" && (
+          <ActionDialog
+            title="Choose workspace project"
+            description="The selected project controls the default context for Overview, Backlog, Reports, and Sprints."
             onClose={() => setDialog(null)}
-          />
+          >
+            <form className={styles.dialogForm} onSubmit={changeWorkspace}>
+              <label htmlFor="workspace-project">Project</label>
+              <select id="workspace-project" name="project_id" defaultValue={workspaceProjectId}>
+                {projects.map((project) => <option value={project.id} key={project.id}>{project.name} ({project.code})</option>)}
+              </select>
+              <button className={styles.dialogPrimary} type="submit">Use this project</button>
+            </form>
+          </ActionDialog>
+        )}
+        {dialog === "settings" && (
+          <ActionDialog title="Display settings" description="These preferences are saved in this browser." onClose={() => setDialog(null)}>
+            <div className={styles.dialogForm}>
+              <label className={styles.preferenceOption}>
+                <input type="checkbox" checked={preferences.compact} onChange={(event) => setPreferences((current) => ({ ...current, compact: event.target.checked }))} />
+                Compact header
+              </label>
+              <label className={styles.preferenceOption}>
+                <input type="checkbox" checked={preferences.reducedMotion} onChange={(event) => setPreferences((current) => ({ ...current, reducedMotion: event.target.checked }))} />
+                Reduce interface animations
+              </label>
+            </div>
+          </ActionDialog>
+        )}
+        {dialog === "user" && (
+          <ActionDialog title={profile.user_name} description={`${profile.username} · ${profile.role}`} onClose={() => setDialog(null)}>
+            <p className={styles.dataLoading}>This is the currently authenticated demo account.</p>
+            <button type="button" className={styles.dialogPrimary} onClick={logout}>Log out</button>
+          </ActionDialog>
+        )}
+        {dialog === "notifications" && (
+          <ActionDialog title="Sprint alerts" description={currentSprint ? `Current project: ${currentSprint.project.name} · ${currentSprint.name}` : "Alerts from the current sprint."} onClose={() => setDialog(null)}>
+            {currentSprint?.impediments?.filter((item) => !item.resolved).length ? (
+              <div className={styles.alertList}>
+                {currentSprint.impediments.filter((item) => !item.resolved).map((item) => <p key={item.id}><strong>Open blocker:</strong> {item.title}</p>)}
+                <button type="button" className={styles.dialogPrimary} onClick={() => { setActiveItem("Impediments"); setDialog(null); }}>Review impediments</button>
+              </div>
+            ) : <p className={styles.dataLoading}>No unresolved impediments in the current sprint.</p>}
+          </ActionDialog>
         )}
         {selectedMember && (
           <InfoDialog
