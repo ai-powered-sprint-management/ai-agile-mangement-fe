@@ -5,7 +5,7 @@ import styles from './BacklogPage.module.css'
 
 const pageSize = 50
 
-function BacklogPage({ projects, projectsLoading, projectsError, query, defaultProjectId, onStorySelect }) {
+function BacklogPage({ projects, projectsLoading, projectsError, query, defaultProjectId, members = [], onStorySelect }) {
   const [projectId, setProjectId] = useState('')
   const [status, setStatus] = useState('')
   const [priority, setPriority] = useState('')
@@ -152,6 +152,7 @@ function BacklogPage({ projects, projectsLoading, projectsError, query, defaultP
           </div>
           <StoryTable
             stories={stories}
+            members={members}
             onStatusChange={changeStatus}
             savingStoryId={savingStoryId}
             onStorySelect={onStorySelect}

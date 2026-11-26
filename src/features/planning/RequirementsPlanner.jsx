@@ -52,7 +52,7 @@ function RequirementsPlanner({ projects, onStoriesAdded }) {
     setSaving(true);
     try {
       const created = await savePlannedStories(plannedProjectId, plan.stories);
-      onStoriesAdded(created);
+      await onStoriesAdded(plannedProjectId);
       setSavedCount(created.length);
     } catch (requestError) {
       setError(requestError.message);

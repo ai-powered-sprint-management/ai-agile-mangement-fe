@@ -34,6 +34,7 @@ function mapStory(story) {
     points: story.points,
     status: story.status,
     owner: story.owner_initials,
+    ownerName: story.assignee?.name || '',
     ai: story.ai_signal || 'Not assessed',
     acceptanceCriteria: story.acceptance_criteria || '',
     assigned_member_id: story.assigned_member_id,
@@ -154,8 +155,12 @@ function App() {
     setFilter('All')
   }
 
-  async function handlePlannedStoriesSaved() {
-    await loadProjectData(accessToken, project)
+  async function handlePlannedStoriesSaved(plannedProjectId) {
+    const plannedProject = projects.find((item) => item.id === plannedProjectId)
+    if (!plannedProject) {
+      throw new Error('The project associated with this plan is no longer available.')
+    }
+    await loadProjectData(accessToken, plannedProject)
     setDialog(null)
     setActiveItem('Backlog')
   }
@@ -400,7 +405,7 @@ function App() {
   const overviewStories = storiesForView.slice(0, 8)
   const backlogPageCount = Math.max(1, Math.ceil(backlog.total / 50))
   const featurePage = activeItem === 'Backlog'
-    ? <BacklogPage key={backlogRevision} projects={projects} projectsLoading={false} projectsError="" query={query} defaultProjectId={project.id} onStorySelect={setSelectedStory} />
+    ? <BacklogPage key={backlogRevision} projects={projects} projectsLoading={false} projectsError="" query={query} defaultProjectId={project.id} members={teams.filter((team) => team.project_id === project.id).flatMap((team) => team.members)} onStorySelect={setSelectedStory} />
     : activeItem === 'Reports'
       ? <ReportsPage projects={projects} projectsLoading={false} projectsError="" defaultProjectId={project.id} />
       : activeItem === 'Sprints'
