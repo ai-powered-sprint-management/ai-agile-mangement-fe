@@ -4,13 +4,15 @@
 h2 { color: var(--ink); font-family: var(--display); font-size: 17px; letter-spacing: -.4px; margin: 0; }
 .trend { background: linear-gradient(135deg, #e1f4e5, #dff1fc); border-radius: 12px; color: #2c7147; font-size: 10px; font-weight: 700; padding: 5px 8px; }
 .trend b { font-size: 14px; }
-.chart { height: 170px; margin-top: 8px; width: 100%; }
-.column { align-items: center; display: flex; flex: 1; flex-direction: column; height: 100%; justify-content: flex-end; }
-.barWrap { align-items: flex-end; background: repeating-linear-gradient(to top, transparent 0, transparent 30px, #edf0ed 31px); display: flex; height: 100%; justify-content: center; width: 100%; }
-.bar { background: #c9d1c9; border-radius: 3px 3px 0 0; min-height: 7px; position: relative; width: 20px; }
-.bar.current { background: var(--lime); }
-.bar span { color: var(--ink); font-size: 9px; font-weight: 700; left: 50%; position: absolute; top: -16px; transform: translateX(-50%); }
-.column small { color: #9ba39f; font-size: 9px; margin-top: 8px; }
-.legend { border-top: 1px solid #eef0ed; color: #9ba39f; display: flex; font-size: 9px; justify-content: space-between; margin-top: 13px; padding-top: 11px; }
+.chart { align-items: stretch; display: flex; gap: clamp(10px, 2.4vw, 24px); height: 170px; margin-top: 20px; width: 100%; }
+.column { align-items: center; display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.barWrap { align-items: flex-end; background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), #edf0ed calc(25% - 1px), #edf0ed 25%); display: flex; flex: 1; justify-content: center; min-height: 0; width: 100%; }
+.bar { background: linear-gradient(180deg, #c3d6ca, #dce8df); border-radius: 6px 6px 2px 2px; min-height: 4px; position: relative; transition: height .25s ease, filter .2s ease; width: clamp(22px, 45%, 38px); }
+.bar.current { background: linear-gradient(180deg, #a9d8bd, #d5eaa2); box-shadow: 0 5px 12px rgba(114, 149, 76, .14); }
+.bar:hover { filter: brightness(.96); }
+.bar span { color: var(--ink); font-size: 10px; font-weight: 700; left: 50%; position: absolute; top: -19px; transform: translateX(-50%); }
+.column small { color: #77827c; font-size: 10px; margin-top: 9px; white-space: nowrap; }
+.empty { align-items: center; color: var(--muted); display: flex; font-size: 12px; height: 170px; justify-content: center; margin: 20px 0 0; }
+.legend { border-top: 1px solid #eef0ed; color: #89938e; display: flex; font-size: 10px; justify-content: space-between; margin-top: 13px; padding-top: 11px; }
 .legend span { align-items: center; display: flex; gap: 5px; }
 .legend i { background: linear-gradient(135deg, #9ed8c2, #9fc9ed 50%, #d7ed8f); border-radius: 50%; height: 7px; width: 7px; }
