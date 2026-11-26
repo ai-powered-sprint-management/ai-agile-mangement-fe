@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '@mui/material/Button'
 import Icon from '../../../components/Icon'
+import { apiRequest } from '../../../data/api'
 import styles from './LoginPage.module.css'
 
 function LoginPage({ config, onLogin }) {
@@ -8,16 +9,26 @@ function LoginPage({ config, onLogin }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [ssoMessage, setSsoMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     setSsoMessage('')
-    if (userId === config.auth.demoUserId && password === config.auth.demoPassword) {
+    setError('')
+    setBusy(true)
+    try {
+      const session = await apiRequest('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, password }),
+      })
+      await onLogin(session.access_token)
       setError('')
-      onLogin()
-      return
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
     }
-    setError('Enter the correct user ID and password to continue.')
   }
 
   function handleSso() {
@@ -45,7 +56,7 @@ function LoginPage({ config, onLogin }) {
           <label htmlFor="password">Password</label>
           <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" />
           {error && <p className={styles.error} role="alert">{error}</p>}
-          <Button className={styles.submit} variant="contained" type="submit" fullWidth>Sign in <span>→</span></Button>
+          <Button className={styles.submit} variant="contained" type="submit" fullWidth disabled={busy}>{busy ? 'Signing in…' : <>Sign in <span>→</span></>}</Button>
         </form>
         <p className={styles.footer}>Secure workspace access for your delivery team.</p>
       </div>

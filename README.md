@@ -1,6 +1,6 @@
 # Orbit: AI-Powered Agile Sprint Management
 
-Orbit is the React frontend prototype for the dissertation project **AI-Powered Agile Sprint Management and Intelligent Sprint Planning Assistant**.
+Orbit is the React frontend for the dissertation project **AI-Powered Agile Sprint Management and Intelligent Sprint Planning Assistant**. The sprint dashboard is demo data; sign-in and the requirements-to-plan workflow use the FastAPI backend.
 
 The application combines conventional Agile project management workflows with AI-assisted decision support. It is designed to help Scrum teams manage projects, backlog items, sprints, team capacity, and sprint reporting while keeping final decisions with human users.
 
@@ -9,7 +9,7 @@ The application combines conventional Agile project management workflows with AI
 The frontend supports the following dissertation objectives and functional areas:
 
 - Project and workspace management
-- User authentication with a future SSO integration point
+- Backend user authentication with a future SSO integration point
 - Product backlog and user story management
 - Sprint progress and capacity monitoring
 - Team directory for frontend, backend, DevOps, and AI/ML roles
@@ -32,7 +32,7 @@ The application is a decision-support system. AI recommendations are intended to
 - Sprint progress, capacity, confidence, and velocity views
 - Story search and priority filtering
 - Create-story dialog with local state
-- Planning assistant dialog placeholder
+- Requirements document upload, AI story proposal review, team-capacity estimate, and approval to save proposed stories to the backlog
 - Team directory with:
   - Frontend Development
   - Backend Development
@@ -101,7 +101,7 @@ Suggested response shape:
 }
 ```
 
-The frontend implementation can be added later without changing the dashboard structure. The API base URL and related endpoint placeholders are already centralized in `src/data/appConfig.json`.
+RAG query UI integration is not yet implemented. The API base URL is configured in `src/data/appConfig.json` and can be overridden with `VITE_API_URL`.
 
 ## Project Structure
 
@@ -165,6 +165,10 @@ User ID: suraj
 Password: 1234
 ```
 
+The credentials are checked by the backend, so the API and seeded database must be running. For local setup, first start PostgreSQL from `ai-agile-management-db`, then from `ai-agile-mangement-be` run `alembic upgrade head` and `python -m app.seed`, and start the API with `uvicorn app.main:app --reload --port 8000`. Configure `AI_API_KEY` and the provider settings in the backend `.env` to enable generated plans; without a configured provider, the UI displays the API error instead of showing a mock plan. Never place the provider key in the frontend.
+
+To generate a plan, select **Plan with AI**, upload an authorized `.docx` requirements document, set the target date and sprint length, then generate and review the proposed stories and capacity estimate. Select the stories to keep and approve them to save them in the project backlog. The plan is a draft recommendation and stories are not automatically assigned to a sprint.
+
 ## Available Scripts
 
 ```bash
@@ -174,27 +178,13 @@ npm run preview   # Preview the production build locally
 npm run lint      # Run ESLint
 ```
 
-## API Integration Plan
+## API Integration Status
 
-The current UI uses local JSON data so the frontend can be demonstrated before the backend and AI services are complete. When the FastAPI service is ready:
+The dashboard still uses local JSON data for its metrics, stories, and team view. The login calls `POST /api/auth/login` and loads the current project from the backend. The planning workflow calls:
 
-1. Replace mock data loading with API requests.
-2. Keep endpoint paths in `src/data/appConfig.json` or move them to environment variables.
-3. Add authentication token handling after the login API is available.
-4. Connect project, sprint, story, team, report, AI planning, and RAG responses to their respective UI components.
-5. Preserve loading, error, empty, and permission states for each workflow.
-
-Current endpoint placeholders:
-
-```json
-{
-  "baseUrl": "http://localhost:8000/api",
-  "project": "/projects/current",
-  "sprint": "/sprints/current",
-  "stories": "/stories",
-  "summary": "/ai/sprint-summary",
-  "planning": "/ai/sprint-plan"
-}
+```text
+POST /api/planning/from-document  # generate proposed stories and resource plan
+POST /api/planning/stories        # save user-approved stories to the backlog
 ```
 
 ## Academic and Technical Boundaries

@@ -9,3 +9,12 @@ h2 { font-family: var(--display); font-size: 20px; letter-spacing: -.5px; line-h
 .signals strong { font-size: 12px; }
 .link { background: transparent; border: 0; color: var(--lime); font-size: 10px; font-weight: 700; margin-top: 16px; padding: 0; }
 .link span { font-size: 15px; margin-left: 4px; }
+.fullSummary { display: grid; gap: 16px; }
+.fullSummary > p, .delivery p { color: #58645d; font-size: 12px; line-height: 1.65; margin: 0; }
+.fullSignals { display: grid; gap: 9px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.fullSignals > div { background: #f3f6ed; border: 1px solid #e3e9d8; border-radius: 6px; display: grid; gap: 6px; padding: 12px; }
+.fullSignals small { color: #758078; font-size: 10px; }
+.fullSignals strong { color: var(--ink); font-size: 13px; }
+.delivery { border-top: 1px solid var(--line); padding-top: 13px; }
+.delivery h3 { color: var(--ink); font-size: 12px; margin: 0 0 8px; }
+.delivery p + p { margin-top: 5px; }
