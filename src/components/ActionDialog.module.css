@@ -1,5 +1,6 @@
-.backdrop { align-items: center; background: rgba(24, 32, 31, .42); display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 20; }
-.dialog { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 70px rgba(24, 32, 31, .22); max-width: 430px; padding: 27px; position: relative; width: 100%; }
+.backdrop { align-items: center; background: rgba(24, 32, 31, .42); display: flex; inset: 0; justify-content: center; overflow-y: auto; padding: 20px; position: fixed; z-index: 20; }
+.dialog { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 70px rgba(24, 32, 31, .22); max-height: calc(100dvh - 40px); max-width: 430px; overflow-y: auto; padding: 27px; position: relative; width: 100%; }
+.wideDialog { max-width: 700px; }
 .close { background: transparent; border: 0; color: var(--muted); font-size: 24px; line-height: 1; padding: 3px; position: absolute; right: 17px; top: 15px; }
 .kicker { color: #89948c; font-size: 9px; font-weight: 700; letter-spacing: .12em; margin: 0 0 9px; }
 h2 { color: var(--ink); font-family: var(--display); font-size: 23px; letter-spacing: -.7px; margin: 0 0 8px; }
@@ -12,3 +13,4 @@ h2 { color: var(--ink); font-family: var(--display); font-size: 23px; letter-spa
 .form input, .form textarea, .form select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; resize: vertical; width: 100%; }
 .form input:focus, .form textarea:focus, .form select:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
 .form .primary { margin-top: 10px; }
+@media (max-width: 600px) { .backdrop { align-items: flex-start; padding: 12px; } .dialog { max-height: calc(100dvh - 24px); padding: 21px; } }

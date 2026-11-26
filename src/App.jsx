@@ -14,6 +14,7 @@ import VelocityCard from './components/VelocityCard'
 import StoryTable from './components/StoryTable'
 import SummaryCard from './components/SummaryCard'
 import ActionDialog, { InfoDialog } from './components/ActionDialog'
+import dialogStyles from './components/ActionDialog.module.css'
 import ProjectSprintBrowser from './components/ProjectSprintBrowser'
 import ScrumCeremonyView from './components/ScrumCeremonyView'
 import BacklogPage from './features/backlog/BacklogPage'
@@ -131,6 +132,26 @@ function App() {
     setUser({ name: session.user_name, role: session.role })
     setAccessToken(token)
     setIsAuthenticated(true)
+  }
+
+  function handleLogout() {
+    setApiToken('')
+    setIsAuthenticated(false)
+    setAccessToken('')
+    setUser(null)
+    setProject(null)
+    setProjects([])
+    setSprint(null)
+    setProjectReport(null)
+    setProjectSprints([])
+    setBacklog({ stories: [], total: 0 })
+    setTeams([])
+    setDialog(null)
+    setSelectedStory(null)
+    setSelectedMember(null)
+    setActiveItem('Overview')
+    setQuery('')
+    setFilter('All')
   }
 
   async function handlePlannedStoriesSaved() {
@@ -406,6 +427,13 @@ function App() {
           <label className={styles.search}><Icon name="search" size={16} /><input value={query} onChange={(event) => { setQuery(event.target.value); if (activeItem === 'Backlog') setBacklogPage(0) }} placeholder="Search stories" aria-label="Search stories" /></label>
           <IconButton className={styles.iconButton} onClick={() => { setImpedimentError(''); setDialog('notifications') }} aria-label="Sprint impediments">{unresolvedImpediments.length > 0 && <span className={styles.notificationDot}></span>}◌</IconButton>
           <Button className={styles.newButton} variant="contained" startIcon={<Icon name="plus" size={16} />} onClick={() => { setActionError(''); setDialog('new') }}>New</Button>
+          <div className={styles.profile}>
+            <span className={styles.profileIcon}><Icon name="user-round" size={17} /></span>
+            <span className={styles.profileCopy}><strong>{user.name}</strong><small>{user.role}</small></span>
+            <button className={styles.logoutButton} type="button" onClick={handleLogout} aria-label="Log out">
+              <Icon name="log-out" size={15} /><span>Log out</span>
+            </button>
+          </div>
         </div>
       </header>
       {featurePage || (activeItem === 'Team' ? <TeamDirectory teams={teams.filter((team) => team.project_id === project.id)} projectName={project.name} onMemberSelect={(name, members) => setSelectedMember({ name, members })} />
@@ -459,19 +487,26 @@ function App() {
           ].map((metric) => <MetricCard key={metric.label} metric={metric} />)}</section>
           <section className={styles.gridTop}><VelocityCard data={velocity} trend={velocityTrend} /><article className={styles.reportCard}><h2>Story status</h2>{projectReport.statuses.map((item) => <p key={item.label}><span>{item.label}</span><strong>{item.count}</strong></p>)}</article></section>
         </div>)}
-      {dialog === 'new' && <ActionDialog title="Create a story" description="Add a story to the active sprint. It will be saved to the project database." onClose={() => setDialog(null)}>
-        <form className={styles.dialogForm} onSubmit={addStory}><label htmlFor="story-title">Story title</label><input id="story-title" name="title" placeholder="What needs to be done?" autoFocus required /><label htmlFor="story-priority">Priority</label><select id="story-priority" name="priority" defaultValue="Medium"><option>High</option><option>Medium</option><option>Low</option></select><label htmlFor="story-points">Story points</label><input id="story-points" name="points" type="number" min="1" max="13" defaultValue="3" /><label htmlFor="story-criteria">Acceptance criteria (optional)</label><textarea id="story-criteria" name="criteria" rows="3" placeholder="How will the team verify this story is done?" />{actionError && <p className={styles.formError} role="alert">{actionError}</p>}<button className={styles.dialogPrimary} type="submit" disabled={savingStory}><Icon name="plus" size={15} />{savingStory ? 'Saving…' : 'Add story'}</button></form>
+      {dialog === 'new' && <ActionDialog className={dialogStyles.wideDialog} title="Create a story" description="Add a story to the active sprint. It will be saved to the project database." onClose={() => setDialog(null)}>
+        <form className={`${styles.dialogForm} ${styles.compactStoryForm}`} onSubmit={addStory}>
+          <div className={`${styles.dialogField} ${styles.dialogFieldFull}`}><label htmlFor="story-title">Story title</label><input id="story-title" name="title" placeholder="What needs to be done?" autoFocus required /></div>
+          <div className={styles.dialogField}><label htmlFor="story-priority">Priority</label><select id="story-priority" name="priority" defaultValue="Medium"><option>High</option><option>Medium</option><option>Low</option></select></div>
+          <div className={styles.dialogField}><label htmlFor="story-points">Story points</label><input id="story-points" name="points" type="number" min="1" max="13" defaultValue="3" /></div>
+          <div className={`${styles.dialogField} ${styles.dialogFieldFull}`}><label htmlFor="story-criteria">Acceptance criteria (optional)</label><textarea id="story-criteria" name="criteria" rows="2" placeholder="How will the team verify this story is done?" /></div>
+          {actionError && <p className={`${styles.formError} ${styles.dialogFieldFull}`} role="alert">{actionError}</p>}
+          <button className={`${styles.dialogPrimary} ${styles.dialogFieldFull}`} type="submit" disabled={savingStory}><Icon name="plus" size={15} />{savingStory ? 'Saving…' : 'Add story'}</button>
+        </form>
       </ActionDialog>}
-      {selectedStory && <ActionDialog title={`Edit ${selectedStory.id}`} description="Changes are saved to the project database." onClose={() => { setSelectedStory(null); setActionError('') }}>
-        <form className={styles.dialogForm} onSubmit={saveStory}>
-          <label htmlFor="edit-story-title">Story title</label><input id="edit-story-title" name="title" defaultValue={selectedStory.title} minLength="3" maxLength="240" required />
-          <label htmlFor="edit-story-type">Type</label><input id="edit-story-type" name="type" defaultValue={selectedStory.type} minLength="2" maxLength="50" required />
-          <label htmlFor="edit-story-priority">Priority</label><select id="edit-story-priority" name="priority" defaultValue={selectedStory.priority}><option>High</option><option>Medium</option><option>Low</option></select>
-          <label htmlFor="edit-story-points">Story points</label><input id="edit-story-points" name="points" type="number" min="1" max="13" defaultValue={selectedStory.points} required />
-          <label htmlFor="edit-story-status">Status</label><select id="edit-story-status" name="status" defaultValue={selectedStory.status}><option>To do</option><option>In progress</option><option>In review</option><option>Done</option></select>
-          <label htmlFor="edit-story-criteria">Acceptance criteria</label><textarea id="edit-story-criteria" name="criteria" rows="3" defaultValue={selectedStory.acceptanceCriteria || ''} />
-          {actionError && <p className={styles.formError} role="alert">{actionError}</p>}
-          <button className={styles.dialogPrimary} type="submit" disabled={savingStory}>{savingStory ? 'Saving…' : 'Save story'}</button>
+      {selectedStory && <ActionDialog className={dialogStyles.wideDialog} title={`Edit ${selectedStory.id}`} description="Changes are saved to the project database." onClose={() => { setSelectedStory(null); setActionError('') }}>
+        <form className={`${styles.dialogForm} ${styles.compactStoryForm}`} onSubmit={saveStory}>
+          <div className={styles.dialogField}><label htmlFor="edit-story-title">Story title</label><input id="edit-story-title" name="title" defaultValue={selectedStory.title} minLength="3" maxLength="240" required /></div>
+          <div className={styles.dialogField}><label htmlFor="edit-story-type">Type</label><input id="edit-story-type" name="type" defaultValue={selectedStory.type} minLength="2" maxLength="50" required /></div>
+          <div className={styles.dialogField}><label htmlFor="edit-story-priority">Priority</label><select id="edit-story-priority" name="priority" defaultValue={selectedStory.priority}><option>High</option><option>Medium</option><option>Low</option></select></div>
+          <div className={styles.dialogField}><label htmlFor="edit-story-points">Story points</label><input id="edit-story-points" name="points" type="number" min="1" max="13" defaultValue={selectedStory.points} required /></div>
+          <div className={styles.dialogField}><label htmlFor="edit-story-status">Status</label><select id="edit-story-status" name="status" defaultValue={selectedStory.status}><option>To do</option><option>In progress</option><option>In review</option><option>Done</option></select></div>
+          <div className={`${styles.dialogField} ${styles.dialogFieldFull}`}><label htmlFor="edit-story-criteria">Acceptance criteria</label><textarea id="edit-story-criteria" name="criteria" rows="2" defaultValue={selectedStory.acceptanceCriteria || ''} /></div>
+          {actionError && <p className={`${styles.formError} ${styles.dialogFieldFull}`} role="alert">{actionError}</p>}
+          <button className={`${styles.dialogPrimary} ${styles.dialogFieldFull}`} type="submit" disabled={savingStory}>{savingStory ? 'Saving…' : 'Save story'}</button>
         </form>
       </ActionDialog>}
       {sprintFormMode && <ActionDialog title={sprintFormMode === 'create' ? 'Create a sprint' : `Edit ${editingSprint.name}`} description="Sprint details are stored in the project database." onClose={() => { setSprintFormMode(''); setEditingSprint(null); setSprintError('') }}>
