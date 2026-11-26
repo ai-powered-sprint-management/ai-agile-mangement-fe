@@ -1,0 +1,20 @@
+.page { animation: rise .4s ease both; margin: 0 auto; max-width: 1190px; padding: 38px 42px 65px; }
+.header { align-items: flex-end; display: flex; justify-content: space-between; gap: 20px; }
+.eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; margin: 0 0 7px; text-transform: uppercase; }
+.header h1 { margin-bottom: 10px; }
+.header p:not(.eyebrow) { color: var(--muted); font-size: 13px; margin: 0; }
+.total { background: #e7f2eb; border-radius: 20px; color: #35654d; font-size: 11px; padding: 8px 12px; white-space: nowrap; }
+.filters { align-items: flex-end; background: rgba(255,255,255,.82); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; padding: 16px; }
+.filters label { color: var(--muted); display: grid; flex: 1 1 160px; font-size: 10px; font-weight: 700; gap: 6px; text-transform: uppercase; }
+.filters select { background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font: inherit; font-size: 12px; min-width: 0; padding: 9px 10px; text-transform: none; }
+.resultsHeading { align-items: baseline; display: flex; justify-content: space-between; margin: 24px 0 12px; }
+.resultsHeading h2 { color: var(--ink); font-family: var(--display); font-size: 19px; margin: 0; }
+.resultsHeading span, .loading, .pagination { color: var(--muted); font-size: 11px; }
+.loading { padding: 18px 0; }
+.error { background: #fff0ec; border: 1px solid #f1c7bb; border-radius: 7px; color: #a34832; font-size: 12px; margin: 12px 0; padding: 11px 13px; }
+.pagination { align-items: center; display: flex; justify-content: space-between; padding: 13px 2px; }
+.pagination div { display: flex; gap: 8px; }
+.pagination button { background: #fff; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); cursor: pointer; font: inherit; padding: 7px 10px; }
+.pagination button:disabled { cursor: not-allowed; opacity: .5; }
+@keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 820px) { .page { padding: 28px 18px 45px; } .header { align-items: flex-start; flex-direction: column; } }

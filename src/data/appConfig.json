@@ -5,6 +5,7 @@
   "navigation": [
     { "label": "Overview", "icon": "layout-dashboard" },
     { "label": "Backlog", "icon": "layers" },
+    { "label": "Requirements planner", "icon": "sparkles" },
     { "label": "Sprints", "icon": "gauge" },
     { "label": "Reports", "icon": "chart-no-axes-combined" },
     { "label": "Team", "icon": "users" }

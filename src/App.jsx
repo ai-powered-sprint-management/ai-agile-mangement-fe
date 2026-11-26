@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import config from './data/appConfig.json'
-import { apiRequest } from './data/api'
+import { apiRequest, setApiToken } from './data/api'
 import Icon from './components/Icon'
 import LoginPage from './features/auth/pages/LoginPage'
 import PlanningDialog from './features/planning/PlanningDialog'
+import RequirementsPlanner from './features/planning/RequirementsPlanner'
 import RagDialog from './features/rag/RagDialog'
 import Sidebar from './components/Sidebar'
 import MetricCard from './components/MetricCard'
@@ -13,13 +14,19 @@ import VelocityCard from './components/VelocityCard'
 import StoryTable from './components/StoryTable'
 import SummaryCard from './components/SummaryCard'
 import ActionDialog, { InfoDialog } from './components/ActionDialog'
+import ProjectSprintBrowser from './components/ProjectSprintBrowser'
+import ScrumCeremonyView from './components/ScrumCeremonyView'
+import BacklogPage from './features/backlog/BacklogPage'
+import ReportsPage from './features/reports/ReportsPage'
 import TeamDirectory from './features/team/TeamDirectory'
+import TeamManagement from './features/team/TeamManagement'
 import styles from './App.module.css'
 
 function mapStory(story) {
   return {
     id: story.key,
     recordId: story.id,
+    storyId: story.id,
     title: story.title,
     type: story.story_type,
     priority: story.priority,
@@ -28,6 +35,7 @@ function mapStory(story) {
     owner: story.owner_initials,
     ai: story.ai_signal || 'Not assessed',
     acceptanceCriteria: story.acceptance_criteria || '',
+    assigned_member_id: story.assigned_member_id,
   }
 }
 
@@ -66,8 +74,9 @@ function App() {
   const [projectSprints, setProjectSprints] = useState([])
   const [backlog, setBacklog] = useState({ stories: [], total: 0 })
   const [backlogPage, setBacklogPage] = useState(0)
-  const [backlogLoading, setBacklogLoading] = useState(false)
-  const [backlogError, setBacklogError] = useState('')
+  const [backlogLoading] = useState(false)
+  const [backlogError] = useState('')
+  const [backlogRevision, setBacklogRevision] = useState(0)
   const [teams, setTeams] = useState([])
   const [activeItem, setActiveItem] = useState('Overview')
   const [query, setQuery] = useState('')
@@ -82,8 +91,6 @@ function App() {
   const [sprintError, setSprintError] = useState('')
   const [savingSprint, setSavingSprint] = useState(false)
   const [impedimentError, setImpedimentError] = useState('')
-  const backlogRequestId = useRef(0)
-
   async function loadProjectData(token, selectedProject) {
     const projectId = selectedProject.id
     const [currentSprint, report, sprintList, storyPage, allTeams] = await Promise.all([
@@ -100,9 +107,8 @@ function App() {
     setProjectSprints(sprintList)
     setBacklogPage(0)
     setBacklog({ stories: storyPage.stories.map(mapStory), total: storyPage.total })
-    setTeams(allTeams
-      .filter((team) => team.project_id === projectId)
-      .map((team) => ({
+    setBacklogRevision((revision) => revision + 1)
+    setTeams(allTeams.map((team) => ({
         ...team,
         color: /front/i.test(team.name) ? 'blue' : /back/i.test(team.name) ? 'orange' : /devops|platform/i.test(team.name) ? 'purple' : 'green',
         icon: /front/i.test(team.name) ? 'layout-dashboard' : /back/i.test(team.name) ? 'server' : /devops|platform/i.test(team.name) ? 'cloud-cog' : 'brain-circuit',
@@ -120,6 +126,7 @@ function App() {
       apiRequest('/projects', { token }),
     ])
     await loadProjectData(token, currentProject)
+    setApiToken(token)
     setProjects(availableProjects)
     setUser({ name: session.user_name, role: session.role })
     setAccessToken(token)
@@ -131,26 +138,6 @@ function App() {
     setDialog(null)
     setActiveItem('Backlog')
   }
-
-  const loadBacklogPage = useCallback(async ({ offset = 0, search = '', priority = 'All' } = {}) => {
-    if (!accessToken || !project) return
-    const requestId = ++backlogRequestId.current
-    setBacklogLoading(true)
-    setBacklogError('')
-    const params = new URLSearchParams({ offset: String(offset), limit: '50' })
-    if (search.trim()) params.set('search', search.trim())
-    if (priority !== 'All') params.set('priority_filter', priority)
-    try {
-      const page = await apiRequest(`/projects/${project.id}/stories?${params}`, { token: accessToken })
-      if (requestId === backlogRequestId.current) {
-        setBacklog({ stories: page.stories.map(mapStory), total: page.total })
-      }
-    } catch (error) {
-      if (requestId === backlogRequestId.current) setBacklogError(error.message)
-    } finally {
-      if (requestId === backlogRequestId.current) setBacklogLoading(false)
-    }
-  }, [accessToken, project])
 
   async function switchProject(nextProject) {
     if (nextProject.id === project.id) {
@@ -189,9 +176,6 @@ function App() {
         }),
       })
       await loadProjectData(accessToken, project)
-      if (activeItem === 'Backlog') {
-        await loadBacklogPage({ offset: 0, search: query, priority: filter })
-      }
       setDialog(null)
     } catch (error) {
       setActionError(error.message)
@@ -220,9 +204,6 @@ function App() {
         }),
       })
       await loadProjectData(accessToken, project)
-      if (activeItem === 'Backlog') {
-        await loadBacklogPage({ offset: 0, search: query, priority: filter })
-      }
       setSelectedStory(null)
     } catch (error) {
       setActionError(error.message)
@@ -309,14 +290,6 @@ function App() {
       setImpedimentError(error.message)
     }
   }
-
-  useEffect(() => {
-    if (activeItem !== 'Backlog') return undefined
-    const timer = window.setTimeout(() => {
-      loadBacklogPage({ offset: backlogPage, search: query, priority: filter })
-    }, 250)
-    return () => window.clearTimeout(timer)
-  }, [activeItem, backlogPage, query, filter, loadBacklogPage])
 
   if (!isAuthenticated) {
     return <LoginPage config={config} onLogin={handleLogin} />
@@ -405,6 +378,24 @@ function App() {
         || story.id.toLowerCase().includes(query.toLowerCase())))
   const overviewStories = storiesForView.slice(0, 8)
   const backlogPageCount = Math.max(1, Math.ceil(backlog.total / 50))
+  const featurePage = activeItem === 'Backlog'
+    ? <BacklogPage key={backlogRevision} projects={projects} projectsLoading={false} projectsError="" query={query} defaultProjectId={project.id} onStorySelect={setSelectedStory} />
+    : activeItem === 'Reports'
+      ? <ReportsPage projects={projects} projectsLoading={false} projectsError="" defaultProjectId={project.id} />
+      : activeItem === 'Sprints'
+        ? <ProjectSprintBrowser key={project.id} projects={projects} projectsLoading={false} projectsError="" teams={teams} teamsError="" query={query} isAdmin={user.role === 'Admin'} onProjectsChange={(nextProjects) => {
+          setProjects(nextProjects)
+          if (!nextProjects.some((item) => item.id === project.id) && nextProjects[0]) {
+            switchProject(nextProjects[0])
+          }
+        }} defaultProjectId={project.id} />
+        : activeItem === 'Requirements planner'
+          ? <RequirementsPlanner projects={projects} onStoriesAdded={handlePlannedStoriesSaved} />
+          : ['Review', 'Retrospective', 'Impediments'].includes(activeItem)
+            ? <ScrumCeremonyView activeItem={activeItem} projectId={project.id} />
+            : activeItem === 'Team management' && user.role === 'Admin'
+              ? <TeamManagement profile={user} projects={projects} teams={teams} onRefresh={() => loadProjectData(accessToken, project)} />
+              : null
 
   return <div className={styles.appShell}>
     <Sidebar config={{ ...config, project, navigation }} user={user} activeItem={activeItem} onNavigate={setActiveItem} onAction={setDialog} />
@@ -417,7 +408,7 @@ function App() {
           <Button className={styles.newButton} variant="contained" startIcon={<Icon name="plus" size={16} />} onClick={() => { setActionError(''); setDialog('new') }}>New</Button>
         </div>
       </header>
-      {activeItem === 'Team' ? <TeamDirectory teams={teams} projectName={project.name} onMemberSelect={(name, members) => setSelectedMember({ name, members })} />
+      {featurePage || (activeItem === 'Team' ? <TeamDirectory teams={teams.filter((team) => team.project_id === project.id)} projectName={project.name} onMemberSelect={(name, members) => setSelectedMember({ name, members })} />
         : activeItem === 'Overview' ? <div className={styles.content}>
           <section className={styles.intro}>
             <div><p className={styles.eyebrow}>Good morning, {user.name.split(' ')[0]} <span>✦</span></p><h1>{sprint.name}</h1><p className={styles.description}>{project.description}</p></div>
@@ -467,7 +458,7 @@ function App() {
             { label: 'Completed points', value: projectReport.completed_points, detail: `${projectReport.planned_points ? Math.round(projectReport.completed_points / projectReport.planned_points * 100) : 0}% of planned points`, tone: 'yellow', icon: 'circle-check' },
           ].map((metric) => <MetricCard key={metric.label} metric={metric} />)}</section>
           <section className={styles.gridTop}><VelocityCard data={velocity} trend={velocityTrend} /><article className={styles.reportCard}><h2>Story status</h2>{projectReport.statuses.map((item) => <p key={item.label}><span>{item.label}</span><strong>{item.count}</strong></p>)}</article></section>
-        </div>}
+        </div>)}
       {dialog === 'new' && <ActionDialog title="Create a story" description="Add a story to the active sprint. It will be saved to the project database." onClose={() => setDialog(null)}>
         <form className={styles.dialogForm} onSubmit={addStory}><label htmlFor="story-title">Story title</label><input id="story-title" name="title" placeholder="What needs to be done?" autoFocus required /><label htmlFor="story-priority">Priority</label><select id="story-priority" name="priority" defaultValue="Medium"><option>High</option><option>Medium</option><option>Low</option></select><label htmlFor="story-points">Story points</label><input id="story-points" name="points" type="number" min="1" max="13" defaultValue="3" /><label htmlFor="story-criteria">Acceptance criteria (optional)</label><textarea id="story-criteria" name="criteria" rows="3" placeholder="How will the team verify this story is done?" />{actionError && <p className={styles.formError} role="alert">{actionError}</p>}<button className={styles.dialogPrimary} type="submit" disabled={savingStory}><Icon name="plus" size={15} />{savingStory ? 'Saving…' : 'Add story'}</button></form>
       </ActionDialog>}

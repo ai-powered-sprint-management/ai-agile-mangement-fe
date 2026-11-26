@@ -1,7 +1,8 @@
-.card { align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 8px; display: flex; gap: 13px; min-height: 105px; padding: 17px; }
+.card { align-items: flex-start; background: linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(237, 248, 243, .72)); border: 1px solid rgba(203, 216, 208, .9); border-radius: 10px; box-shadow: 0 7px 20px rgba(65, 101, 87, .05); display: flex; gap: 13px; min-height: 105px; padding: 17px; transition: transform .2s, box-shadow .2s; }
+.card:hover { box-shadow: 0 12px 28px rgba(65, 101, 87, .1); transform: translateY(-2px); }
 .icon { align-items: center; border-radius: 7px; display: flex; height: 33px; justify-content: center; width: 33px; }
 .mint { background: #e2f3e9; color: #388457; }
-.blue { background: #e6effa; color: #4c7bb5; }
+.blue { background: linear-gradient(135deg, #e6effa, #d9f2ef); color: #4c7bb5; }
 .yellow { background: #fbf0cf; color: #a77b20; }
 .copy p { color: var(--muted); font-size: 11px; margin: 1px 0 8px; }
 .copy strong { color: var(--ink); display: block; font-family: var(--display); font-size: 25px; letter-spacing: -.7px; line-height: 1; }

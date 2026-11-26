@@ -1,6 +1,6 @@
-import { BatteryMedium, BrainCircuit, ChartNoAxesCombined, Check, CircleCheck, CloudCog, Gauge, Layers, LayoutDashboard, ListFilter, MoreHorizontal, Plus, Search, Server, Settings2, Sparkles, Users } from 'lucide-react'
+import { BatteryMedium, BrainCircuit, ChartNoAxesCombined, Check, ChevronRight, CircleCheck, CloudCog, Eye, EyeOff, Gauge, Layers, LayoutDashboard, ListFilter, Menu, MessageCircle, MoreHorizontal, OctagonAlert, Plus, Presentation, RotateCcw, Search, Server, Settings2, Sparkles, Users, X } from 'lucide-react'
 
-const icons = { 'battery-medium': BatteryMedium, 'brain-circuit': BrainCircuit, 'chart-no-axes-combined': ChartNoAxesCombined, check: Check, 'circle-check': CircleCheck, 'cloud-cog': CloudCog, gauge: Gauge, layers: Layers, 'layout-dashboard': LayoutDashboard, 'list-filter': ListFilter, 'more-horizontal': MoreHorizontal, plus: Plus, search: Search, server: Server, 'settings-2': Settings2, sparkles: Sparkles, users: Users }
+const icons = { 'battery-medium': BatteryMedium, 'brain-circuit': BrainCircuit, 'chart-no-axes-combined': ChartNoAxesCombined, check: Check, 'chevron-right': ChevronRight, 'circle-check': CircleCheck, 'cloud-cog': CloudCog, eye: Eye, 'eye-off': EyeOff, gauge: Gauge, layers: Layers, 'layout-dashboard': LayoutDashboard, 'list-filter': ListFilter, menu: Menu, 'message-circle': MessageCircle, 'more-horizontal': MoreHorizontal, 'octagon-alert': OctagonAlert, plus: Plus, presentation: Presentation, 'rotate-ccw': RotateCcw, search: Search, server: Server, 'settings-2': Settings2, sparkles: Sparkles, users: Users, x: X }
 
 function Icon({ name, size = 18, strokeWidth = 1.8, ...props }) {
   const Component = icons[name] || CircleCheck
