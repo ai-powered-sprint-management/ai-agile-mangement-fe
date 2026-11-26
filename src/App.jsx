@@ -534,7 +534,18 @@ function App() {
       </ActionDialog>}
       {dialog === 'settings' && <InfoDialog title="Workspace settings" description="Project configuration is managed through the project and sprint APIs. Settings not yet exposed here are not modified by this screen." onClose={() => setDialog(null)} />}
       {dialog === 'user' && <InfoDialog title={user.name} description={`Signed in as ${user.role}. Your session is authenticated by the Orbit API.`} onClose={() => setDialog(null)} />}
-      {selectedMember && <InfoDialog title={selectedMember.name} description={selectedMember.members.map((member) => `${member.role} · ${member.status}`).join(' | ')} onClose={() => setSelectedMember(null)} />}
+      {selectedMember && <ActionDialog title={selectedMember.name} description="Team members and their current availability." onClose={() => setSelectedMember(null)}>
+        <div className={styles.teamInfoList}>
+          {selectedMember.members.map((member) => <article className={styles.teamInfoMember} key={member.id || member.name}>
+            <span className={styles.teamInfoAvatar}>{member.initials}</span>
+            <span className={styles.teamInfoCopy}><strong>{member.name}</strong><small>{member.role}</small></span>
+            <span className={`${styles.teamInfoStatus} ${member.status === 'Available' ? styles.teamInfoAvailable : styles.teamInfoBusy}`}>
+              <i />{member.status}
+            </span>
+          </article>)}
+          {selectedMember.members.length === 0 && <p className={styles.teamInfoEmpty}>No members are currently assigned to this team.</p>}
+        </div>
+      </ActionDialog>}
     </main>
   </div>
 }
