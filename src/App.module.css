@@ -26,6 +26,8 @@ h1 { color: var(--ink); font-family: var(--display); font-size: clamp(28px, 3.2v
 .sprintBar strong { color: var(--ink); font-family: var(--display); font-size: 14px; }
 .statusPill { background: #e4f3e9; border-radius: 20px; color: #2c7147; font-size: 10px; font-weight: 700; padding: 5px 9px; }
 .statusPill span { background: #45ad70; border-radius: 50%; height: 6px; width: 6px; }
+.statusRisk { background: #fce9df; color: #a64e32; }
+.statusRisk span { background: #c85f3e; }
 .muted, .sprintMeta { color: var(--muted); font-size: 11px; }
 .sprintMeta { gap: 13px; }
 .sprintMeta b { color: var(--ink); font-size: 13px; }
@@ -37,9 +39,41 @@ h1 { color: var(--ink); font-family: var(--display); font-size: clamp(28px, 3.2v
 .sectionHeading h2 { color: var(--ink); font-family: var(--display); font-size: 22px; letter-spacing: -.7px; margin-bottom: 0; }
 .sectionHeading h2 span { background: #e5e9e5; border-radius: 12px; color: var(--muted); font-family: var(--body); font-size: 11px; margin-left: 5px; padding: 3px 7px; vertical-align: middle; }
 .filterButton { align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); display: flex; font-size: 11px; gap: 7px; padding: 8px 11px; }
+.priorityFilter { align-items: center; color: var(--muted); display: flex; font-size: 11px; gap: 8px; }
+.priorityFilter select { background: #fff; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font: inherit; padding: 8px; }
+.pagination { align-items: center; color: var(--muted); display: flex; font-size: 11px; justify-content: space-between; padding: 12px 3px; }
+.pagination > div { display: flex; gap: 5px; }
+.pagination button { color: var(--ink); font-size: 11px; }
 .dialogForm { display: grid; gap: 7px; }
 .dialogForm label { color: #43504a; font-size: 11px; font-weight: 700; margin-top: 5px; }
 .dialogForm input, .dialogForm select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; width: 100%; }
 .dialogForm input:focus, .dialogForm select:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
 .dialogPrimary { align-items: center; background: var(--ink); border: 0; border-radius: 6px; color: #fff; display: flex; font-size: 12px; font-weight: 700; gap: 7px; justify-content: center; margin-top: 10px; padding: 11px; }
+.dialogPrimary:disabled { cursor: wait; opacity: .7; }
+.dialogForm textarea { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; resize: vertical; width: 100%; }
+.formError { background: #fff0eb; border-radius: 4px; color: #a53d2a; font-size: 11px; line-height: 1.5; margin: 2px 0; padding: 9px; }
+.sprintList { display: grid; gap: 12px; margin-top: 28px; }
+.sprintCard, .reportCard { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.sprintCard { align-items: center; display: flex; justify-content: space-between; gap: 20px; }
+.sprintCard h2, .reportCard h2 { color: var(--ink); font-family: var(--display); font-size: 18px; margin: 0 0 6px; }
+.sprintCard p:not(.eyebrow) { color: var(--muted); font-size: 11px; margin: 0; }
+.sprintCard > div:last-child { display: grid; gap: 5px; min-width: 150px; text-align: right; }
+.sprintCard > div:last-child strong { color: var(--ink); font-size: 15px; }
+.sprintCard > div:last-child small { color: var(--muted); font-size: 10px; }
+.reportCard > p { align-items: center; border-bottom: 1px solid var(--line); color: var(--muted); display: flex; font-size: 11px; justify-content: space-between; margin: 0; padding: 11px 0; }
+.reportCard > p:last-child { border-bottom: 0; }
+.reportCard > p strong { color: var(--ink); }
+.projectChoices, .impediments { display: grid; gap: 8px; max-height: 55vh; overflow-y: auto; }
+.projectChoice { background: #fbfcfa; border: 1px solid #e6eae4; border-radius: 6px; cursor: pointer; display: grid; gap: 4px; padding: 12px; text-align: left; }
+.projectChoice:hover { border-color: #b6c792; }
+.projectChoice strong { color: var(--ink); font-size: 12px; }
+.projectChoice small { color: var(--muted); font-size: 10px; }
+.impediments article { align-items: center; background: #fbfcfa; border: 1px solid #e6eae4; border-radius: 6px; display: flex; gap: 10px; justify-content: space-between; padding: 10px; }
+.impediments article strong { color: var(--ink); font-size: 11px; }
+.impediments article p { color: var(--muted); font-size: 10px; line-height: 1.4; margin: 4px 0; }
+.impediments article small { color: #78827b; font-size: 9px; }
+.impediments article button { color: #4b5e36; font-size: 10px; }
+.sprintActions { display: flex; justify-content: flex-end; margin-top: 5px; }
+.sprintActions button { color: #4b5e36; font-size: 10px; min-width: 0; padding: 4px 7px; }
 @media (max-width: 820px) { .appShell { display: block; } .topbar { height: 56px; padding: 0 18px; } .topActions { gap: 7px; } .search { padding: 6px; } .search input { width: 78px; } .newButton { padding: 8px; } .newButton svg { display: none; } .content { padding: 28px 18px 45px; } .intro { align-items: flex-start; flex-direction: column; gap: 19px; } .sprintBar { align-items: flex-start; flex-direction: column; gap: 13px; } .sprintMeta { width: 100%; } .metrics, .gridTop { grid-template-columns: 1fr; } .storySection { margin-top: 28px; } }
+@media (max-width: 520px) { .sprintCard { align-items: flex-start; flex-direction: column; } .sprintCard > div:last-child { text-align: left; } }

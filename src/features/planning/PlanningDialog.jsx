@@ -61,7 +61,7 @@ function PlanningDialog({ token, projectId, onClose, onSaved }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project_id: projectId, stories }),
       })
-      onSaved(savedStories)
+      await onSaved(savedStories)
     } catch (requestError) {
       setError(requestError.message)
     } finally {

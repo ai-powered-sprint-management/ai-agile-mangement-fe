@@ -22,7 +22,7 @@ function LoginPage({ config, onLogin }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userId, password }),
       })
-      await onLogin(session.access_token)
+      await onLogin(session)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
@@ -43,7 +43,7 @@ function LoginPage({ config, onLogin }) {
         <div className={styles.signal}><Icon name="sparkles" size={16} /> AI-POWERED AGILE WORKSPACE</div>
         <h1>Make every sprint<br /><em>move smarter.</em></h1>
         <p>Bring your backlog, team rhythm, and intelligent planning signals into one focused workspace.</p>
-        <div className={styles.preview}><div className={styles.previewTop}><span></span><span></span><span></span><small>SPRINT 24 · ON TRACK</small></div><div className={styles.previewBody}><div className={styles.previewLine}></div><div className={styles.previewLineShort}></div><div className={styles.previewStats}><b>68%</b><span> sprint progress</span><i></i><b>81%</b><span> capacity planned</span></div></div></div>
+        <div className={styles.preview}><div className={styles.previewTop}><span></span><span></span><span></span><small>SPRINT PLANNING WORKSPACE</small></div><div className={styles.previewBody}><div className={styles.previewLine}></div><div className={styles.previewLineShort}></div><div className={styles.previewStats}><b>Stories</b><span> backlog</span><i></i><b>Teams</b><span> delivery planning</span></div></div></div>
       </div>
       <div className={styles.formPanel}>
         <div className={styles.formIntro}><p className={styles.kicker}>WELCOME BACK</p><h2>Sign in to {config.app.name}</h2><p>Continue to your {config.project.name} workspace.</p></div>

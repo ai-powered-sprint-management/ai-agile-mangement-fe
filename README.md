@@ -1,6 +1,6 @@
 # Orbit: AI-Powered Agile Sprint Management
 
-Orbit is the React frontend for the dissertation project **AI-Powered Agile Sprint Management and Intelligent Sprint Planning Assistant**. The sprint dashboard is demo data; sign-in and the requirements-to-plan workflow use the FastAPI backend.
+Orbit is the React frontend for the dissertation project **AI-Powered Agile Sprint Management and Intelligent Sprint Planning Assistant**. Authentication, project/sprint data, backlog stories, team directory, reports, and planning actions are loaded from the FastAPI backend.
 
 The application combines conventional Agile project management workflows with AI-assisted decision support. It is designed to help Scrum teams manage projects, backlog items, sprints, team capacity, and sprint reporting while keeping final decisions with human users.
 
@@ -12,13 +12,12 @@ The frontend supports the following dissertation objectives and functional areas
 - Backend user authentication with a future SSO integration point
 - Product backlog and user story management
 - Sprint progress and capacity monitoring
-- Team directory for frontend, backend, DevOps, and AI/ML roles
-- AI-assisted story point estimation interface
-- AI-assisted story priority recommendation interface
+- Project team directory based on the configured roster
+- AI-proposed story estimates and priorities in requirements planning
 - Intelligent sprint planning interface
 - Sprint analytics and velocity visualization
-- AI-generated sprint summary interface
-- Future Retrieval-Augmented Generation (RAG) assistant interface
+- Live sprint summary derived from sprint stories and impediments
+- Project-grounded Retrieval-Augmented Generation (RAG) assistant
 
 The application is a decision-support system. AI recommendations are intended to support discussion and planning; Scrum Masters, project managers, and developers remain responsible for final decisions.
 
@@ -28,80 +27,28 @@ The application is a decision-support system. AI recommendations are intended to
   - User ID: `suraj`
   - Password: `1234`
 - Dummy SSO button ready for future identity-provider integration
-- Sprint overview dashboard
-- Sprint progress, capacity, confidence, and velocity views
-- Story search and priority filtering
-- Create-story dialog with local state
+- Live sprint overview with progress, capacity, delivery confidence, sprint summary, impediments, and velocity calculations
+- Project backlog search, priority filtering, editing, and server-side pagination
+- Project switching from the workspace selector
+- Create-story dialog that persists stories in the active sprint
+- Sprint history with create, edit, and open actions
+- Sprint impediment creation and resolution
 - Requirements document upload, AI story proposal review, team-capacity estimate, and approval to save proposed stories to the backlog
-- Team directory with:
-  - Frontend Development
-  - Backend Development
-  - DevOps
-  - AI / ML
-- Team member names, roles, initials, and availability status
+- Project-grounded RAG questions with retrieved source excerpts
+- Project-scoped team members, roles, initials, and availability loaded from the API
 - Reusable dialogs for notifications, workspace information, settings, and member details
 - Material UI theme and controls combined with module-scoped CSS
-- Centralized mock data and API paths in `src/data/appConfig.json`
+- API base URL and presentation defaults in `src/data/appConfig.json`
 
-## RAG Assistant: Planned Frontend Integration
+## Project Knowledge Assistant
 
-RAG, or Retrieval-Augmented Generation, will allow the assistant to answer Agile planning questions using project-specific context instead of relying only on a general language model.
+The sidebar assistant opens a project-scoped RAG query panel. Answers display the backend confidence value and retrieved source titles, excerpts, and relevance scores. RAG generation requires a configured backend AI provider; failures are shown in the UI.
 
-### Intended User Experience
+Users can ask project-specific questions. The panel displays loading and error states, the returned answer and confidence, and source excerpts with relevance scores. It does not currently provide conversation history or answer feedback.
 
-The future frontend should provide an **AI Planning Assistant** with:
+Conversation history and answer feedback are not implemented. The current query uses `POST /api/rag/query` with `question` and the selected project UUID.
 
-1. A chat or question input for queries such as:
-   - “Which backlog stories are suitable for the next sprint?”
-   - “Why was this story estimated at 8 points?”
-   - “Summarize the risks in the current sprint.”
-   - “Find previous stories similar to this requirement.”
-2. Source references for retrieved project documents, stories, sprint reports, and historical decisions.
-3. Context badges showing the project, sprint, and documents used for the answer.
-4. Clear loading, empty, error, and unavailable states.
-5. Feedback controls so a user can mark a recommendation useful or incorrect.
-6. Human approval before applying an AI-generated plan, priority, or estimate.
-
-### Suggested Frontend API Contract
-
-The backend can later expose endpoints such as:
-
-```text
-POST /api/rag/query
-POST /api/rag/feedback
-GET  /api/rag/sources/{responseId}
-POST /api/rag/ingestion/preview
-GET  /api/rag/health
-```
-
-Suggested request shape:
-
-```json
-{
-  "question": "Which stories are suitable for the next sprint?",
-  "projectId": "NSP",
-  "sprintId": "sprint-24",
-  "conversationId": "optional-conversation-id"
-}
-```
-
-Suggested response shape:
-
-```json
-{
-  "answer": "The strongest candidates are NSP-241 and NSP-238...",
-  "responseId": "rag-response-id",
-  "confidence": "medium",
-  "sources": [
-    { "id": "source-1", "title": "Sprint 23 report", "type": "sprint_report" }
-  ],
-  "recommendations": [
-    { "storyId": "NSP-241", "reason": "Fits remaining capacity and has high priority" }
-  ]
-}
-```
-
-RAG query UI integration is not yet implemented. The API base URL is configured in `src/data/appConfig.json` and can be overridden with `VITE_API_URL`.
+The API base URL is configured in `src/data/appConfig.json` and can be overridden with `VITE_API_URL`.
 
 ## Project Structure
 
@@ -113,7 +60,7 @@ src/
 ├── theme.js                        # Material UI theme
 ├── index.css                       # Global styles and design tokens
 ├── data/
-│   └── appConfig.json              # Mock data, credentials, and API paths
+│   └── appConfig.json              # API base URL and presentation configuration
 ├── components/
 │   ├── ActionDialog.jsx            # Reusable dialogs
 │   ├── Icon.jsx                    # Lucide icon registry
@@ -178,14 +125,29 @@ npm run preview   # Preview the production build locally
 npm run lint      # Run ESLint
 ```
 
-## API Integration Status
+## API Integration
 
-The dashboard still uses local JSON data for its metrics, stories, and team view. The login calls `POST /api/auth/login` and loads the current project from the backend. The planning workflow calls:
+The app loads the signed-in user and current project, then uses the project, sprint, story, team, report, impediment, planning, and RAG APIs for its main workflows. The planning flow uploads requirements, displays generated suggestions, and saves only user-approved stories. The dashboard summary is a live calculation from sprint stories and impediments, not a generated language-model response. SSO and settings that have no corresponding backend workflow remain explicitly unavailable. `VITE_API_URL` can override the API base URL.
 
 ```text
+GET  /api/projects/current
+GET  /api/sprints/current
+GET  /api/projects/{project_id}/sprints
+GET  /api/projects/{project_id}/reports
+GET  /api/projects/{project_id}/stories
+GET  /api/teams
+POST /api/stories
+PUT  /api/stories/{story_id}
+POST /api/projects/{project_id}/sprints
+PUT  /api/sprints/{sprint_id}
+POST /api/sprints/{sprint_id}/impediments
+PUT  /api/impediments/{impediment_id}
+POST /api/rag/query
 POST /api/planning/from-document  # generate proposed stories and resource plan
 POST /api/planning/stories        # save user-approved stories to the backlog
 ```
+
+Dashboard metrics and charts are derived from persisted sprint, story, team, impediment, and report data; the app does not substitute mock values if an API request fails.
 
 ## Academic and Technical Boundaries
 

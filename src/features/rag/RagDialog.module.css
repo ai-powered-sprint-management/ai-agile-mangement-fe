@@ -1,0 +1,15 @@
+.form { display: grid; gap: 8px; }
+.form label { color: #43504a; font-size: 11px; font-weight: 700; }
+.form textarea { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 5px; color: var(--ink); font: inherit; font-size: 12px; outline: 0; padding: 10px; resize: vertical; width: 100%; }
+.submit { background: var(--ink); color: #fff; font-size: 12px; min-height: 39px; }
+.error { background: #fff0eb; border-radius: 4px; color: #a53d2a; font-size: 11px; line-height: 1.5; margin: 2px 0; padding: 9px; }
+.answer { border-top: 1px solid var(--line); display: grid; gap: 10px; margin-top: 17px; max-height: 45vh; overflow-y: auto; padding-top: 14px; }
+.confidence { color: #6b8047; font-size: 10px; font-weight: 700; margin: 0; text-transform: uppercase; }
+.answerText { color: #39453e; font-size: 12px; line-height: 1.65; margin: 0; white-space: pre-wrap; }
+.sources { display: grid; gap: 8px; }
+.sources h3 { color: var(--ink); font-size: 12px; margin: 3px 0 0; }
+.sources article { background: #f7f9f5; border: 1px solid #e6eae4; border-radius: 5px; display: grid; gap: 5px; padding: 10px; }
+.sources article strong { color: var(--ink); font-size: 11px; }
+.sources article small { color: #7b8580; font-size: 9px; }
+.sources article p, .noSources { color: #59645d; font-size: 10px; line-height: 1.55; margin: 0; white-space: pre-wrap; }
+.noSources { background: #fbf5e8; border-radius: 4px; padding: 9px; }

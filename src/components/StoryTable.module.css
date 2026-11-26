@@ -17,6 +17,8 @@ td small { color: #9ba39f; font-size: 9px; margin-top: 4px; }
 .progress { background: #e7eff9; color: #4a719e; }.progress i { background: #6d9bd0; }
 .review { background: #f6ebd5; color: #967124; }.review i { background: #c99b38; }
 .todo { background: #eef0ee; color: #718078; }.todo i { background: #9da8a0; }
+.done { background: #e4f3e9; color: #36764d; }.done i { background: #45ad70; }
 .aiSignal { color: #56816a; font-size: 10px; font-weight: 700; }
 .owner { align-items: center; background: #e4ecf5; border-radius: 50%; color: #486783; display: inline-flex; font-size: 9px; font-weight: 800; height: 25px; justify-content: center; width: 25px; }
+.editButton { background: #f3f6ed; border: 1px solid #e1e8d8; border-radius: 4px; color: #4b5e36; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; padding: 6px 9px; }
 .empty { color: var(--muted); font-size: 12px; padding: 25px; text-align: center; }
