@@ -41,20 +41,37 @@ function LoginPage({ config, onLogin }) {
     <section className={styles.layout}>
       <div className={styles.intro}>
         <div className={styles.signal}><Icon name="sparkles" size={16} /> AI-POWERED AGILE WORKSPACE</div>
-        <h1>Make every sprint<br /><em>move smarter.</em></h1>
-        <p>Bring your backlog, team rhythm, and intelligent planning signals into one focused workspace.</p>
-        <div className={styles.preview}><div className={styles.previewTop}><span></span><span></span><span></span><small>SPRINT PLANNING WORKSPACE</small></div><div className={styles.previewBody}><div className={styles.previewLine}></div><div className={styles.previewLineShort}></div><div className={styles.previewStats}><b>Stories</b><span> backlog</span><i></i><b>Teams</b><span> delivery planning</span></div></div></div>
+        <h1>Move from<br /><em>backlog to impact.</em></h1>
+        <p>Orbit brings your team, sprint work, and AI-assisted planning together so you can make clearer delivery decisions.</p>
+        <div className={styles.workflow} aria-label="Orbit workflow">
+          <div className={styles.workflowStep}>
+            <span className={styles.workflowIcon}><Icon name="layers" size={17} /></span>
+            <span><strong>Organize</strong><small>Shape the backlog</small></span>
+          </div>
+          <span className={styles.workflowConnector} aria-hidden="true"></span>
+          <div className={styles.workflowStep}>
+            <span className={styles.workflowIcon}><Icon name="sparkles" size={17} /></span>
+            <span><strong>Plan</strong><small>Balance team capacity</small></span>
+          </div>
+          <span className={styles.workflowConnector} aria-hidden="true"></span>
+          <div className={styles.workflowStep}>
+            <span className={styles.workflowIcon}><Icon name="chart-no-axes-combined" size={17} /></span>
+            <span><strong>Deliver</strong><small>See progress clearly</small></span>
+          </div>
+        </div>
       </div>
       <div className={styles.formPanel}>
         <div className={styles.formIntro}><p className={styles.kicker}>WELCOME BACK</p><h2>Sign in to {config.app.name}</h2><p>Continue to your {config.project.name} workspace.</p></div>
-        <Button className={styles.ssoButton} variant="outlined" fullWidth onClick={handleSso}><span className={styles.ssoIcon}>S</span>{config.auth.ssoLabel}<span className={styles.arrow}>→</span></Button>
-        {ssoMessage && <p className={styles.message}>{ssoMessage}</p>}
-        <div className={styles.separator}><span>or use your credentials</span></div>
-        <form onSubmit={handleSubmit} noValidate>
+        {config.auth.ssoAvailable && <>
+          <Button className={styles.ssoButton} variant="outlined" fullWidth onClick={handleSso}><span className={styles.ssoIcon}>S</span>{config.auth.ssoLabel}<span className={styles.arrow}>→</span></Button>
+          {ssoMessage && <p className={styles.message}>{ssoMessage}</p>}
+          <div className={styles.separator}><span>or use your credentials</span></div>
+        </>}
+        <form className={styles.loginForm} onSubmit={handleSubmit} noValidate>
           <label htmlFor="user-id">User ID</label>
-          <input id="user-id" type="text" value={userId} onChange={(event) => setUserId(event.target.value)} placeholder="Enter your user ID" autoComplete="username" />
+          <input id="user-id" type="text" value={userId} onChange={(event) => setUserId(event.target.value)} placeholder="Enter your user ID" autoComplete="username" required />
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" />
+          <input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" required />
           {error && <p className={styles.error} role="alert">{error}</p>}
           <Button className={styles.submit} variant="contained" type="submit" fullWidth disabled={busy}>{busy ? 'Signing in…' : <>Sign in <span>→</span></>}</Button>
         </form>

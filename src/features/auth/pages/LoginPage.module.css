@@ -1,40 +1,77 @@
-.page { background: radial-gradient(circle at 12% 78%, rgba(215, 237, 143, .18), transparent 30%), linear-gradient(135deg, #f7f8f4 0%, #eef2eb 100%); color: var(--ink); min-height: 100vh; overflow: hidden; padding: 30px 5.5vw 55px; position: relative; }
-.page::before { background-image: linear-gradient(rgba(107, 126, 104, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(107, 126, 104, .06) 1px, transparent 1px); background-size: 38px 38px; content: ''; inset: 0; mask-image: linear-gradient(to right, black, transparent 58%); pointer-events: none; position: absolute; z-index: 0; }
-.brand { align-items: center; color: var(--ink); display: flex; font-family: var(--display); font-size: 22px; font-weight: 700; gap: 10px; letter-spacing: -.5px; position: relative; z-index: 1; }
-.brandMark { align-items: center; background: var(--lime); border-radius: 8px; display: flex; font-size: 20px; height: 31px; justify-content: center; width: 31px; }
-.layout { align-items: center; display: grid; gap: clamp(50px, 9vw, 120px); grid-template-columns: minmax(350px, 430px) minmax(0, 1fr); margin: 6vh auto 0; max-width: 1120px; position: relative; z-index: 1; }
-.intro { max-width: 590px; min-height: 590px; padding-top: 55px; position: relative; }
-.intro > :not(.art) { position: relative; z-index: 1; }
-.art { background: url('../../../assets/login-workspace.svg') center / contain no-repeat; height: min(54vw, 520px); min-height: 370px; pointer-events: none; position: absolute; right: -30px; bottom: -24px; width: min(100%, 530px); }
-.signal { align-items: center; color: #71806e; display: flex; font-size: 10px; font-weight: 700; gap: 8px; letter-spacing: .13em; margin-bottom: 22px; }
-.signal svg { color: #9cad51; }
-h1 { font-family: var(--display); font-size: clamp(43px, 6vw, 78px); letter-spacing: -4px; line-height: .98; margin: 0; }
-h1 em { color: #829b3f; font-style: normal; }
-.intro > p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 24px 0 35px; max-width: 410px; }
-.formPanel { background: rgba(255, 255, 255, .92); border: 1px solid rgba(226, 231, 223, .95); border-radius: 14px; box-shadow: 0 24px 60px rgba(32, 42, 41, .1), 0 2px 4px rgba(32, 42, 41, .04); padding: 36px 37px; }
-.formIntro .kicker { color: #87918b; font-size: 10px; font-weight: 700; letter-spacing: .13em; margin: 0 0 11px; }
-.formIntro h2 { font-family: var(--display); font-size: 25px; letter-spacing: -.8px; margin: 0 0 7px; }
-.formIntro > p:not(.kicker) { color: var(--muted); font-size: 12px; margin: 0; }
-.ssoButton, .submit { align-items: center; border: 0; border-radius: 6px; display: flex; font-size: 12px; font-weight: 700; justify-content: center; width: 100%; }
-.ssoButton { background: #edf2e9; color: var(--ink); gap: 9px; margin-top: 27px; padding: 12px; }
+.page { background: radial-gradient(ellipse at 16% 82%, rgba(215, 237, 143, .2), transparent 35%), radial-gradient(ellipse at 87% 14%, rgba(168, 227, 212, .2), transparent 32%), linear-gradient(135deg, #f8faf6, #eef3ed); color: var(--ink); display: grid; grid-template-rows: auto 1fr; min-height: 100vh; min-height: 100svh; overflow: hidden; padding: 22px clamp(24px, 6vw, 88px); position: relative; }
+.page::before { background-image: linear-gradient(rgba(107, 126, 104, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(107, 126, 104, .045) 1px, transparent 1px); background-size: 40px 40px; content: ''; inset: 0; mask-image: linear-gradient(to right, black, transparent 65%); pointer-events: none; position: absolute; }
+.brand { align-items: center; color: var(--ink); display: flex; font-family: var(--display); font-size: 20px; font-weight: 700; gap: 9px; letter-spacing: -.5px; position: relative; z-index: 1; }
+.brandMark { align-items: center; background: var(--lime); border: 1px solid rgba(93, 118, 49, .12); border-radius: 9px; display: flex; font-size: 18px; height: 32px; justify-content: center; width: 32px; }
+.layout { align-items: center; display: grid; gap: clamp(44px, 8vw, 112px); grid-template-columns: minmax(0, 1fr) minmax(370px, 450px); margin: 0 auto; max-width: 1080px; padding: 16px 0; position: relative; width: 100%; z-index: 1; }
+.intro { max-width: 540px; }
+.signal { align-items: center; color: #71806e; display: flex; font-size: 10px; font-weight: 700; gap: 8px; letter-spacing: .13em; margin-bottom: 20px; }
+.signal svg { color: #91a746; }
+.intro h1 { font-family: var(--display); font-size: clamp(42px, 5.2vw, 68px); letter-spacing: -3.5px; line-height: .99; margin: 0; }
+.intro h1 em { color: #829b3f; font-style: normal; }
+.intro > p { color: #65736c; font-size: 14px; line-height: 1.7; margin: 19px 0 25px; max-width: 440px; }
+.workflow { align-items: center; background: rgba(255, 255, 255, .66); border: 1px solid rgba(218, 228, 216, .9); border-radius: 12px; display: flex; gap: 12px; max-width: 510px; padding: 14px; }
+.workflowStep { align-items: center; display: flex; flex: 1; gap: 9px; min-width: 0; }
+.workflowIcon { align-items: center; background: #e7f0dc; border: 1px solid #dfe9d2; border-radius: 8px; color: #597448; display: flex; flex: 0 0 auto; height: 34px; justify-content: center; width: 34px; }
+.workflowStep:nth-of-type(2) .workflowIcon { background: #edf4d8; color: #798d38; }
+.workflowStep:nth-of-type(3) .workflowIcon { background: #e3f0ed; color: #477b70; }
+.workflowStep strong, .workflowStep small { display: block; }
+.workflowStep strong { color: var(--ink); font-size: 10px; }
+.workflowStep small { color: var(--muted); font-size: 9px; line-height: 1.35; margin-top: 3px; }
+.workflowConnector { background: #ccd9c5; flex: 0 0 14px; height: 1px; }
+.formPanel { background: rgba(255, 255, 255, .94); border: 1px solid rgba(221, 229, 219, .95); border-radius: 16px; box-shadow: 0 20px 55px rgba(32, 54, 42, .1), 0 2px 6px rgba(32, 42, 41, .035); padding: 30px 32px 24px; }
+.formIntro .kicker { color: #87918b; font-size: 9px; font-weight: 700; letter-spacing: .15em; margin: 0 0 8px; }
+.formIntro h2 { font-family: var(--display); font-size: 24px; letter-spacing: -.8px; margin: 0 0 5px; }
+.formIntro > p:not(.kicker) { color: var(--muted); font-size: 11px; margin: 0; }
+.ssoButton, .submit { align-items: center; border: 0; border-radius: 7px; display: flex; font-size: 12px; font-weight: 700; justify-content: center; width: 100%; }
+.ssoButton { background: #edf2e9; color: var(--ink); gap: 9px; margin-top: 21px; padding: 11px; }
 .ssoButton:hover { background: #e3eadc; }
 .ssoIcon { align-items: center; background: #fff; border-radius: 4px; color: #667a4d; display: flex; font-family: var(--display); font-size: 11px; height: 21px; justify-content: center; width: 21px; }
 .arrow { font-size: 16px; margin-left: auto; }
-.message { color: #75864a; font-size: 10px; line-height: 1.5; margin: 9px 0 0; }
-.separator { align-items: center; color: #a5ada7; display: flex; font-size: 10px; gap: 10px; margin: 23px 0; }
+.message { color: #75864a; font-size: 10px; line-height: 1.5; margin: 8px 0 0; }
+.separator { align-items: center; color: #a5ada7; display: flex; font-size: 10px; gap: 10px; margin: 17px 0; }
 .separator::before, .separator::after { background: #e7ebe5; content: ''; flex: 1; height: 1px; }
-form label { color: #43504a; display: block; font-size: 11px; font-weight: 700; margin: 0 0 7px; }
-form input { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 7px; color: var(--ink); font-size: 12px; margin-bottom: 18px; outline: 0; padding: 12px; width: 100%; }
-form input:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
-form input::placeholder { color: #a8b0aa; }
-.passwordField { position: relative; }
-.passwordField input { padding-right: 42px; }
-.passwordToggle { align-items: center; background: transparent; border: 0; color: #87918b; display: flex; justify-content: center; padding: 5px; position: absolute; right: 8px; top: 4px; }
-.passwordToggle:hover { color: var(--ink); }
-.error { background: #fff0eb; border-radius: 4px; color: #b65e42; font-size: 10px; margin: -4px 0 14px; padding: 8px 9px; }
-.submit { background: var(--ink); color: #fff; gap: 7px; padding: 12px; }
-.submit:hover { background: #2c3a38; }
+.loginForm { margin-top: 22px; }
+.loginForm label { color: #43504a; display: block; font-size: 10px; font-weight: 700; margin: 0 0 6px; }
+.loginForm input { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 7px; color: var(--ink); font-size: 12px; height: 42px; margin-bottom: 14px; outline: 0; padding: 0 12px; transition: background .2s, border-color .2s, box-shadow .2s; width: 100%; }
+.loginForm input:focus { background: #fff; border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168, 190, 108, .15); }
+.loginForm input::placeholder { color: #a8b0aa; }
+.error { background: #fff0eb; border: 1px solid #f4d5ca; border-radius: 6px; color: #a64e32; font-size: 11px; line-height: 1.45; margin: -2px 0 12px; padding: 8px 10px; }
+.submit { background: linear-gradient(110deg, #182522, #31554e); box-shadow: 0 5px 13px rgba(24, 55, 45, .13); color: #fff; gap: 7px; min-height: 42px; padding: 10px 12px; }
+.submit:hover { background: linear-gradient(110deg, #263a35, #3e6c60); }
 .submit span { color: var(--lime); font-size: 17px; }
-.footer { color: #a1aaa4; font-size: 10px; margin: 24px 0 0; text-align: center; }
-@media (max-width: 820px) { .page { padding: 22px 20px 35px; } .layout { display: flex; flex-direction: column; gap: 30px; margin-top: 35px; } .intro { min-height: 0; order: 1; padding-top: 0; } .art { height: 270px; min-height: 0; opacity: .16; right: -100px; bottom: -80px; width: 350px; } .formPanel { max-width: 430px; order: 2; padding: 28px 23px; width: 100%; } h1 { font-size: clamp(44px, 13vw, 68px); } }
-@media (max-width: 420px) { .formPanel { padding: 25px 18px; } }
+.submit:disabled { cursor: wait; opacity: .7; }
+.footer { align-items: center; color: #8d9991; display: flex; font-size: 9px; gap: 7px; justify-content: center; margin: 16px 0 0; text-align: center; }
+.footer::before { background: #7e9b5b; border-radius: 50%; content: ''; height: 6px; width: 6px; }
+@media (max-width: 820px) {
+  .page { overflow: auto; padding: 18px 20px 28px; }
+  .layout { gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(340px, .95fr); max-width: 700px; }
+  .intro h1 { font-size: clamp(36px, 6vw, 50px); letter-spacing: -2.5px; }
+  .intro > p { font-size: 12px; margin: 15px 0 18px; }
+  .workflow { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px; }
+  .workflowConnector { display: none; }
+  .formPanel { padding: 25px 22px 20px; }
+}
+@media (max-width: 620px) {
+  .page { gap: 18px; grid-template-rows: auto auto; min-height: 100svh; overflow: auto; padding: 18px 16px 24px; }
+  .layout { gap: 22px; grid-template-columns: 1fr; max-width: 440px; padding: 4px 0 14px; }
+  .intro h1 { font-size: clamp(38px, 11vw, 52px); }
+  .intro > p { margin: 13px 0 16px; }
+  .workflow { align-items: center; flex-direction: row; gap: 8px; padding: 10px; }
+  .workflowStep { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .workflowStep small { font-size: 8px; }
+  .workflowIcon { height: 30px; width: 30px; }
+  .formPanel { padding: 23px 20px 19px; }
+  .loginForm { margin-top: 18px; }
+}
+@media (max-height: 680px) and (min-width: 821px) {
+  .page { padding-bottom: 14px; padding-top: 14px; }
+  .layout { gap: 48px; }
+  .signal { margin-bottom: 13px; }
+  .intro h1 { font-size: clamp(38px, 4.5vw, 58px); }
+  .intro > p { font-size: 12px; margin: 13px 0 16px; }
+  .workflow { padding: 10px; }
+  .formPanel { padding: 22px 28px 18px; }
+  .loginForm { margin-top: 16px; }
+  .loginForm input { height: 38px; margin-bottom: 10px; }
+  .footer { margin-top: 11px; }
+}
