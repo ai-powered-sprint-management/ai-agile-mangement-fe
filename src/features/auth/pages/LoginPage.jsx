@@ -38,6 +38,31 @@ function LoginPage({ config, onLogin }) {
 
   return <main className={styles.page}>
     <div className={styles.brand}><span className={styles.brandMark}>O</span><span>{config.app.name}</span></div>
+    <div className={styles.workspacePreview} aria-hidden="true">
+      <div className={styles.previewCard}>
+        <div className={styles.previewHeader}><span>BACKLOG</span><i /></div>
+        <div className={styles.previewRow}><i /><span /><b /></div>
+        <div className={styles.previewRow}><i /><span /><b /></div>
+        <div className={styles.previewRow}><i /><span /><b /></div>
+      </div>
+      <div className={styles.previewConnector}><span>AI PLANNING</span><i>→</i></div>
+      <div className={`${styles.previewCard} ${styles.previewPlan}`}>
+        <div className={styles.previewHeader}><span>SPRINT PLAN</span><i /></div>
+        <div className={styles.previewPlanContent}>
+          <div className={styles.previewAvatars}><i /><i /><i /></div>
+          <div className={styles.previewCapacity}><span /><span /></div>
+        </div>
+        <div className={styles.previewPlanFooter}><span /><span /><span /></div>
+      </div>
+      <div className={styles.previewConnector}><span>DELIVERY</span><i>→</i></div>
+      <div className={`${styles.previewCard} ${styles.previewChart}`}>
+        <div className={styles.previewHeader}><span>PROGRESS</span><i /></div>
+        <svg viewBox="0 0 120 34" preserveAspectRatio="none">
+          <path d="M2 28 C18 26 19 17 34 20 S53 28 69 14 S91 19 118 4" />
+        </svg>
+        <div className={styles.previewChartFooter}><span /><span /><span /><span /><span /></div>
+      </div>
+    </div>
     <section className={styles.layout}>
       <div className={styles.intro}>
         <div className={styles.signal}><Icon name="sparkles" size={16} /> AI-POWERED AGILE WORKSPACE</div>
@@ -58,6 +83,15 @@ function LoginPage({ config, onLogin }) {
             <span className={styles.workflowIcon}><Icon name="chart-no-axes-combined" size={17} /></span>
             <span><strong>Deliver</strong><small>See progress clearly</small></span>
           </div>
+        </div>
+        <div className={styles.aiPreview}>
+          <span className={styles.aiPreviewIcon}><Icon name="sparkles" size={16} /></span>
+          <div className={styles.aiPreviewCopy}>
+            <div className={styles.aiPreviewHeading}><strong>Meet your planning copilot</strong><span>AI PREVIEW</span></div>
+            <p>Find a clearer path from team capacity to a sprint you can deliver.</p>
+            <div className={styles.aiPreviewTags}><span>Capacity-aware</span><span>Risk signals</span><span>Smarter planning</span></div>
+          </div>
+          <span className={styles.aiPreviewGlow} aria-hidden="true" />
         </div>
       </div>
       <div className={styles.formPanel}>
