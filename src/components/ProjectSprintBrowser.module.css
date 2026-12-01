@@ -36,12 +36,27 @@
 .sprintStats span { color: #b6c8c3; font-size: 10px; white-space: nowrap; }
 .sprintStats strong { color: #fff; font-size: 15px; margin-right: 3px; }
 .resourceAssignment { border-top: 1px solid rgba(214,224,221,.18); display: grid; flex-basis: 100%; gap: 10px; padding-top: 14px; }
-.resourceAssignment > strong { color: #fff; font-size: 11px; }
+.resourceHeading { align-items: center; display: flex; justify-content: space-between; }
+.resourceHeading > strong { color: #fff; font-size: 11px; }
+.addResourceButton { align-items: center; background: rgba(183,231,213,.13); border: 1px solid rgba(183,231,213,.35); border-radius: 5px; color: #b7e7d5; cursor: pointer; display: inline-flex; font: inherit; font-size: 10px; font-weight: 700; gap: 6px; padding: 7px 9px; }
+.addResourceButton:hover { background: rgba(183,231,213,.22); }
 .resourceOptions { display: flex; flex-wrap: wrap; gap: 8px; }
 .resourceOptions label { align-items: flex-start; background: rgba(255,255,255,.08); border: 1px solid rgba(214,224,221,.16); border-radius: 7px; color: #d6e0dd; cursor: pointer; display: flex; font-size: 10px; gap: 7px; padding: 8px 10px; }
 .resourceOptions input { accent-color: #b7e7d5; margin: 1px 0 0; }
 .resourceOptions label span { display: grid; gap: 3px; }
 .resourceOptions small, .resourceHint { color: #b6c8c3; font-size: 9px; margin: 0; }
+.resourceDialog { max-width: 550px !important; }
+.resourceForm { display: grid; gap: 13px; }
+.resourceForm > label, .newResourceFields > label { color: #43504a; display: grid; font-size: 10px; font-weight: 700; gap: 6px; }
+.resourceForm input, .resourceForm select { background: #fbfcfa; border: 1px solid #dfe5de; border-radius: 6px; color: var(--ink); font: inherit; font-size: 12px; min-height: 38px; outline: 0; padding: 9px 10px; width: 100%; }
+.resourceForm input:focus, .resourceForm select:focus { border-color: #a8be6c; box-shadow: 0 0 0 3px rgba(168,190,108,.15); }
+.resourceForm label > small { color: var(--muted); font-size: 9px; font-weight: 400; line-height: 1.45; }
+.resourceMode { background: #f0f3ee; border-radius: 7px; display: grid; gap: 4px; grid-template-columns: 1fr 1fr; padding: 4px; }
+.resourceMode button { background: transparent; border: 0; border-radius: 5px; color: #718077; cursor: pointer; font: inherit; font-size: 10px; padding: 8px; }
+.resourceMode .resourceModeActive { background: #fff; box-shadow: 0 1px 4px rgba(35,50,40,.1); color: #354b3f; font-weight: 700; }
+.newResourceFields { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.addResourceSubmit { background: linear-gradient(110deg, #182522, #31554e); border: 0; border-radius: 6px; color: #fff; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; min-height: 40px; padding: 10px; }
+.addResourceSubmit:disabled { cursor: wait; opacity: .65; }
 .saveResources { background: #b7e7d5; border: 0; border-radius: 5px; color: #1c3439; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; justify-self: start; padding: 7px 10px; }
 .saveResources:disabled { cursor: not-allowed; opacity: .6; }
 .stories { margin-top: 28px; }
@@ -74,3 +89,4 @@
 .sprintManagementCard .sprintOption { width: 100%; }
 @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 820px) { .page { padding: 28px 18px 45px; } .heading { align-items: flex-start; flex-direction: column; } .sprintGrid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); } .sprintCard { align-items: flex-start; flex-direction: column; } .sprintStats { justify-content: flex-start; } }
+@media (max-width: 480px) { .resourceHeading { align-items: flex-start; gap: 8px; } .newResourceFields { grid-template-columns: 1fr; } .resourceMode button { font-size: 9px; padding: 8px 5px; } }

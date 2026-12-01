@@ -41,6 +41,15 @@ function mapStory(story) {
   }
 }
 
+function mapTeam(team) {
+  return {
+    ...team,
+    color: /front/i.test(team.name) ? 'blue' : /back/i.test(team.name) ? 'orange' : /devops|platform/i.test(team.name) ? 'purple' : 'green',
+    icon: /front/i.test(team.name) ? 'layout-dashboard' : /back/i.test(team.name) ? 'server' : /devops|platform/i.test(team.name) ? 'cloud-cog' : 'brain-circuit',
+    members: team.members.map((member) => ({ ...member, status: member.status })),
+  }
+}
+
 function formatSprintDates(sprint) {
   const format = (value) => new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
     month: 'short',
@@ -110,15 +119,7 @@ function App() {
     setBacklogPage(0)
     setBacklog({ stories: storyPage.stories.map(mapStory), total: storyPage.total })
     setBacklogRevision((revision) => revision + 1)
-    setTeams(allTeams.map((team) => ({
-        ...team,
-        color: /front/i.test(team.name) ? 'blue' : /back/i.test(team.name) ? 'orange' : /devops|platform/i.test(team.name) ? 'purple' : 'green',
-        icon: /front/i.test(team.name) ? 'layout-dashboard' : /back/i.test(team.name) ? 'server' : /devops|platform/i.test(team.name) ? 'cloud-cog' : 'brain-circuit',
-        members: team.members.map((member) => ({
-          ...member,
-          status: member.status,
-        })),
-      })))
+    setTeams(allTeams.map(mapTeam))
   }
 
   async function handleLogin(session) {
@@ -163,6 +164,17 @@ function App() {
     await loadProjectData(accessToken, plannedProject)
     setDialog(null)
     setActiveItem('Backlog')
+  }
+
+  async function refreshProjectDataAfterBacklogChange(updatedProjectId) {
+    if (updatedProjectId === project.id) {
+      await loadProjectData(accessToken, project)
+    }
+  }
+
+  function handleProjectCreated(setup) {
+    setProjects((current) => [...current.filter((item) => item.id !== setup.project.id), setup.project])
+    setTeams((current) => [...current.filter((item) => item.id !== setup.team.id), mapTeam(setup.team)])
   }
 
   async function switchProject(nextProject) {
@@ -330,7 +342,8 @@ function App() {
   const unresolvedImpediments = (sprint?.impediments || []).filter((item) => !item.resolved)
   const overCapacity = plannedPoints > capacityPoints
   const sprintIsLate = new Date(`${sprint.end_date}T23:59:59`) < new Date() && openStories.length > 0
-  const risk = overCapacity || unresolvedImpediments.length > 0 || sprintIsLate
+  const sprintIsComplete = sprintStories.length > 0 && openStories.length === 0
+  const risk = (overCapacity && !sprintIsComplete) || unresolvedImpediments.length > 0 || sprintIsLate
   const progress = sprintStories.length
     ? Math.round((completedStories.length / sprintStories.length) * 100)
     : 0
@@ -361,21 +374,38 @@ function App() {
     },
     {
       label: 'Delivery confidence',
-      value: risk ? 'At risk' : 'On track',
-      detail: overCapacity
-        ? `${plannedPoints - capacityPoints} points over capacity`
-        : unresolvedImpediments.length
-          ? `${unresolvedImpediments.length} unresolved impediment(s)`
-          : sprintIsLate
-            ? `${openStories.length} unfinished stories after sprint end`
-          : `${Math.max(capacityPoints - plannedPoints, 0)} capacity points available`,
+      value: sprintIsComplete && !unresolvedImpediments.length
+        ? 'Delivered'
+        : risk ? 'At risk' : 'On track',
+      detail: unresolvedImpediments.length
+        ? `${unresolvedImpediments.length} unresolved impediment(s)`
+        : sprintIsLate
+          ? `${openStories.length} unfinished stories after sprint end`
+          : sprintIsComplete
+            ? overCapacity
+              ? `All stories delivered; ${plannedPoints - capacityPoints} points over capacity`
+              : `All ${completedStories.length} stories delivered`
+            : overCapacity
+              ? `${plannedPoints - capacityPoints} points over capacity`
+              : `${Math.max(capacityPoints - plannedPoints, 0)} capacity points available`,
       tone: risk ? 'yellow' : 'mint',
       icon: 'sparkles',
     },
   ]
+  const summaryDetail = unresolvedImpediments.length
+    ? `${unresolvedImpediments.length} unresolved impediment(s) need attention.`
+    : sprintIsLate
+      ? `${openStories.length} stories remain unfinished after the sprint end date.`
+      : overCapacity
+        ? sprintIsComplete
+          ? `All stories were delivered, though planned work exceeded team capacity by ${plannedPoints - capacityPoints} points.`
+          : `Planned work exceeds team capacity by ${plannedPoints - capacityPoints} points.`
+        : `${Math.max(capacityPoints - plannedPoints, 0)} capacity points remain available.`
   const summary = {
-    title: risk ? 'Sprint risks need attention' : 'Sprint is within team capacity',
-    body: `${completedStories.length} of ${sprintStories.length} stories are complete (${deliveredPoints} of ${plannedPoints} points delivered). ${unresolvedImpediments.length ? `${unresolvedImpediments.length} unresolved impediment(s) need attention.` : overCapacity ? `Planned work exceeds team capacity by ${plannedPoints - capacityPoints} points.` : sprintIsLate ? `${openStories.length} stories remain unfinished after the sprint end date.` : `${Math.max(capacityPoints - plannedPoints, 0)} capacity points remain available.`}`,
+    title: sprintIsComplete && !unresolvedImpediments.length
+      ? 'Sprint delivered successfully'
+      : risk ? 'Sprint risks need attention' : 'Sprint is within team capacity',
+    body: `${completedStories.length} of ${sprintStories.length} stories are complete (${deliveredPoints} of ${plannedPoints} points delivered). ${summaryDetail}`,
     signals: [
       { label: 'Stories complete', value: `${completedStories.length} / ${sprintStories.length}` },
       { label: 'Open impediments', value: String(unresolvedImpediments.length) },
@@ -405,18 +435,18 @@ function App() {
   const overviewStories = storiesForView.slice(0, 8)
   const backlogPageCount = Math.max(1, Math.ceil(backlog.total / 50))
   const featurePage = activeItem === 'Backlog'
-    ? <BacklogPage key={backlogRevision} projects={projects} projectsLoading={false} projectsError="" query={query} defaultProjectId={project.id} members={teams.filter((team) => team.project_id === project.id).flatMap((team) => team.members)} onStorySelect={setSelectedStory} />
+    ? <BacklogPage key={backlogRevision} projects={projects} projectsLoading={false} projectsError="" query={query} defaultProjectId={project.id} members={teams.filter((team) => team.project_id === project.id).flatMap((team) => team.members)} onProjectDataChanged={refreshProjectDataAfterBacklogChange} onStorySelect={setSelectedStory} />
     : activeItem === 'Reports'
       ? <ReportsPage projects={projects} projectsLoading={false} projectsError="" defaultProjectId={project.id} />
       : activeItem === 'Sprints'
-        ? <ProjectSprintBrowser key={project.id} projects={projects} projectsLoading={false} projectsError="" teams={teams} teamsError="" query={query} isAdmin={user.role === 'Admin'} onProjectsChange={(nextProjects) => {
+        ? <ProjectSprintBrowser key={project.id} projects={projects} projectsLoading={false} projectsError="" teams={teams} teamsError="" query={query} isAdmin={user.role === 'Admin'} onTeamsChange={(nextTeams) => setTeams(nextTeams.map(mapTeam))} onProjectsChange={(nextProjects) => {
           setProjects(nextProjects)
           if (!nextProjects.some((item) => item.id === project.id) && nextProjects[0]) {
             switchProject(nextProjects[0])
           }
         }} defaultProjectId={project.id} />
         : activeItem === 'Requirements planner'
-          ? <RequirementsPlanner projects={projects} onStoriesAdded={handlePlannedStoriesSaved} />
+          ? <RequirementsPlanner projects={projects} teams={teams} isAdmin={user.role === 'Admin'} onProjectCreated={handleProjectCreated} onStoriesAdded={handlePlannedStoriesSaved} />
           : ['Review', 'Retrospective', 'Impediments'].includes(activeItem)
             ? <ScrumCeremonyView activeItem={activeItem} projectId={project.id} />
             : activeItem === 'Team management' && user.role === 'Admin'
@@ -448,7 +478,7 @@ function App() {
             <Button className={styles.planButton} variant="contained" color="secondary" startIcon={<Icon name="sparkles" size={16} />} onClick={() => setDialog('plan')}>Plan with AI</Button>
           </section>
           <section className={styles.sprintBar}>
-            <div><span className={`${styles.statusPill} ${risk ? styles.statusRisk : ''}`}><span></span>{risk ? 'At risk' : 'On track'}</span><strong>{sprint.name}</strong><span className={styles.muted}>{currentSprint.sprintDates}</span></div>
+            <div><span className={`${styles.statusPill} ${risk ? styles.statusRisk : ''}`}><span></span>{sprintIsComplete && !unresolvedImpediments.length ? 'Delivered' : risk ? 'At risk' : 'On track'}</span><strong>{sprint.name}</strong><span className={styles.muted}>{currentSprint.sprintDates}</span></div>
             <div className={styles.sprintMeta}><span><b>{sprintTiming(sprint)}</b></span><span className={styles.divider}></span><span><b>{deliveredPoints}</b> / {plannedPoints} points delivered</span></div>
           </section>
           <section className={styles.metrics}>{metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}</section>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getProjectStories, updateStory } from '../../data/api'
+import { getProjectStories, getProjectSprints, updateStory } from '../../data/api'
 import StoryTable from '../../components/StoryTable'
 import styles from './BacklogPage.module.css'
 
 const pageSize = 50
 
-function BacklogPage({ projects, projectsLoading, projectsError, query, defaultProjectId, members = [], onStorySelect }) {
+function BacklogPage({ projects, projectsLoading, projectsError, query, defaultProjectId, members = [], onStorySelect, onProjectDataChanged }) {
   const [projectId, setProjectId] = useState('')
   const [status, setStatus] = useState('')
   const [priority, setPriority] = useState('')
@@ -14,6 +14,8 @@ function BacklogPage({ projects, projectsLoading, projectsError, query, defaultP
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [savingStoryId, setSavingStoryId] = useState('')
+  const [sprintsResult, setSprintsResult] = useState({ projectId: '', sprints: [] })
+  const [sprintsError, setSprintsError] = useState('')
 
   const selectedProjectId = projects.some((project) => project.id === projectId)
     ? projectId
@@ -47,6 +49,24 @@ function BacklogPage({ projects, projectsLoading, projectsError, query, defaultP
       clearTimeout(timer)
     }
   }, [selectedProjectId, offset, status, priority, query])
+
+  useEffect(() => {
+    if (!selectedProjectId) return undefined
+    let active = true
+    getProjectSprints(selectedProjectId)
+      .then((sprints) => {
+        if (active) {
+          setSprintsResult({ projectId: selectedProjectId, sprints })
+          setSprintsError('')
+        }
+      })
+      .catch((requestError) => {
+        if (active) setSprintsError(requestError.message)
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedProjectId])
 
   const stories = useMemo(
     () => (result?.projectId === selectedProjectId ? result.page.stories : []).map((story) => ({
@@ -84,6 +104,30 @@ function BacklogPage({ projects, projectsLoading, projectsError, query, defaultP
           },
         }
       })
+      await onProjectDataChanged?.(selectedProjectId)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setSavingStoryId('')
+    }
+  }
+
+  async function changeSprint(storyId, nextSprintId) {
+    setSavingStoryId(storyId)
+    setError('')
+    try {
+      const updated = await updateStory(storyId, { sprint_id: nextSprintId })
+      setResult((current) => {
+        if (!current || current.projectId !== selectedProjectId) return current
+        return {
+          ...current,
+          page: {
+            ...current.page,
+            stories: current.page.stories.map((story) => story.id === storyId ? updated : story),
+          },
+        }
+      })
+      await onProjectDataChanged?.(selectedProjectId)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -153,10 +197,13 @@ function BacklogPage({ projects, projectsLoading, projectsError, query, defaultP
           <StoryTable
             stories={stories}
             members={members}
+            sprints={sprintsResult.projectId === selectedProjectId ? sprintsResult.sprints : []}
             onStatusChange={changeStatus}
+            onSprintChange={changeSprint}
             savingStoryId={savingStoryId}
             onStorySelect={onStorySelect}
           />
+          {sprintsError && <p className={styles.error} role="alert">Sprint assignments are unavailable: {sprintsError}</p>}
           <nav className={styles.pagination} aria-label="Backlog pages">
             <span>{total ? `${offset + 1}–${Math.min(offset + pageSize, total)} of ${total}` : 'No stories found'}</span>
             <div>

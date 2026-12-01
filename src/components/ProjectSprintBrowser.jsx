@@ -4,8 +4,10 @@ import {
   createSprint,
   deleteProject,
   deleteSprint,
+  getTeams,
   getProjectSprints,
   getSprintById,
+  addSprintResource,
   updateProject,
   updateSprint,
   updateSprintResources,
@@ -13,9 +15,10 @@ import {
 } from '../data/api'
 import Icon from './Icon'
 import StoryTable from './StoryTable'
+import ActionDialog from './ActionDialog'
 import styles from './ProjectSprintBrowser.module.css'
 
-function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams, teamsError, query, isAdmin, onProjectsChange, defaultProjectId }) {
+function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams, teamsError, query, isAdmin, onProjectsChange, onTeamsChange, defaultProjectId }) {
   const [projectId, setProjectId] = useState('')
   const [sprintSelection, setSprintSelection] = useState({ projectId: '', sprintId: '' })
   const [expandedSprintId, setExpandedSprintId] = useState('')
@@ -26,6 +29,11 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
   const [resourceSelection, setResourceSelection] = useState({ sprintId: '', memberIds: [] })
   const [savingResources, setSavingResources] = useState(false)
   const [resourceError, setResourceError] = useState('')
+  const [addResourceOpen, setAddResourceOpen] = useState(false)
+  const [addResourceMode, setAddResourceMode] = useState('existing')
+  const [selectedWorkspaceMemberId, setSelectedWorkspaceMemberId] = useState('')
+  const [destinationTeamId, setDestinationTeamId] = useState('')
+  const [addingResource, setAddingResource] = useState(false)
   const [managementMode, setManagementMode] = useState('')
   const [managementTarget, setManagementTarget] = useState(null)
   const [managementError, setManagementError] = useState('')
@@ -48,6 +56,19 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
   const projectMembers = teams
     .filter((team) => team.project_id === selectedProjectId)
     .flatMap((team) => team.members)
+  const projectTeams = teams.filter((team) => team.project_id === selectedProjectId)
+  const availableWorkspaceMembers = teams
+    .filter((team) => team.project_id !== selectedProjectId)
+    .flatMap((team) => {
+      const sourceProject = projects.find((project) => project.id === team.project_id)
+      return team.members
+        .filter((member) => member.status === 'Available')
+        .map((member) => ({
+          ...member,
+          teamName: team.name,
+          projectName: sourceProject?.name || 'Workspace',
+        }))
+    })
   const selectedResourceIds = resourceSelection.sprintId === sprint?.id
     ? resourceSelection.memberIds
     : (sprint?.resources || []).map((member) => member.id)
@@ -157,6 +178,55 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
       setResourceError(requestError.message)
     } finally {
       setSavingResources(false)
+    }
+  }
+
+  function openAddResource() {
+    setResourceError('')
+    setAddResourceMode(availableWorkspaceMembers.length ? 'existing' : 'new')
+    setSelectedWorkspaceMemberId(availableWorkspaceMembers[0]?.id || '')
+    setDestinationTeamId(projectTeams[0]?.id || '')
+    setAddResourceOpen(true)
+  }
+
+  async function handleAddSprintResource(event) {
+    event.preventDefault()
+    if (!sprint || !isAdmin) return
+    setResourceError('')
+    setAddingResource(true)
+    const form = new FormData(event.currentTarget)
+    try {
+      const payload = {
+        capacity_points_to_add: Number(form.get('capacity_points_to_add')),
+      }
+      if (projectTeams.length) {
+        payload.team_id = destinationTeamId
+      } else {
+        payload.team_name = String(form.get('team_name') || '').trim()
+      }
+      if (addResourceMode === 'existing') {
+        payload.member_id = selectedWorkspaceMemberId
+      } else {
+        payload.name = String(form.get('name') || '').trim()
+        payload.role = String(form.get('role') || '').trim()
+      }
+
+      const updatedSprint = await addSprintResource(sprint.id, payload)
+      setSprintDetailResult({ sprintId: updatedSprint.id, sprint: updatedSprint, error: '' })
+      setResourceSelection({
+        sprintId: updatedSprint.id,
+        memberIds: updatedSprint.resources.map((member) => member.id),
+      })
+      setAddResourceOpen(false)
+      try {
+        onTeamsChange((await getTeams()))
+      } catch (refreshError) {
+        setResourceError(`Resource added to the sprint, but the team list could not refresh: ${refreshError.message}`)
+      }
+    } catch (requestError) {
+      setResourceError(requestError.message)
+    } finally {
+      setAddingResource(false)
     }
   }
 
@@ -399,7 +469,14 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
             </div>
             {isAdmin && <div className={styles.managementActions}><button type="button" onClick={() => openManagementForm('sprint-edit', sprint)}>Edit selected sprint</button></div>}
             <div className={styles.resourceAssignment}>
-              <strong>Sprint resources</strong>
+              <div className={styles.resourceHeading}>
+                <strong>Sprint resources</strong>
+                {isAdmin && (
+                  <button className={styles.addResourceButton} type="button" onClick={openAddResource}>
+                    <Icon name="users" size={14} /> Add resource
+                  </button>
+                )}
+              </div>
               {projectMembers.length ? (
                 <div className={styles.resourceOptions}>
                   {projectMembers.map((member) => (
@@ -477,6 +554,79 @@ function ProjectSprintBrowser({ projects, projectsLoading, projectsError, teams,
       {!projectsError && !error && loadingSprints && <p className={styles.loading}>Loading project sprints…</p>}
       {!projectsError && !error && !loadingSprints && !sprints.length && selectedProjectId && (
         <p className={styles.empty}>This project doesn’t have any sprints yet.</p>
+      )}
+      {addResourceOpen && (
+        <ActionDialog
+          title="Add sprint resource"
+          description={`Add capacity to ${sprint?.name || 'this sprint'} by bringing in an available workspace member or adding someone new.`}
+          onClose={() => !addingResource && setAddResourceOpen(false)}
+          className={styles.resourceDialog}
+        >
+          <form className={styles.resourceForm} onSubmit={handleAddSprintResource}>
+            {availableWorkspaceMembers.length > 0 && (
+              <div className={styles.resourceMode}>
+                <button
+                  className={addResourceMode === 'existing' ? styles.resourceModeActive : ''}
+                  type="button"
+                  onClick={() => { setAddResourceMode('existing'); setResourceError('') }}
+                >
+                  Existing workspace member
+                </button>
+                <button
+                  className={addResourceMode === 'new' ? styles.resourceModeActive : ''}
+                  type="button"
+                  onClick={() => { setAddResourceMode('new'); setResourceError('') }}
+                >
+                  New team member
+                </button>
+              </div>
+            )}
+            {addResourceMode === 'existing' && availableWorkspaceMembers.length > 0 ? (
+              <label>
+                Available team member
+                <select
+                  value={selectedWorkspaceMemberId}
+                  onChange={(event) => setSelectedWorkspaceMemberId(event.target.value)}
+                  required
+                >
+                  {availableWorkspaceMembers.map((member) => (
+                    <option value={member.id} key={member.id}>
+                      {member.name} · {member.role} · {member.teamName} ({member.projectName})
+                    </option>
+                  ))}
+                </select>
+                <small>Only members marked available are listed. Existing story and sprint assignments are checked before moving them.</small>
+              </label>
+            ) : (
+              <div className={styles.newResourceFields}>
+                <label>Full name<input name="name" minLength="2" maxLength="120" required placeholder="e.g. Priya Shah" /></label>
+                <label>Role<input name="role" minLength="2" maxLength="120" required placeholder="e.g. Backend Developer" /></label>
+              </div>
+            )}
+            {projectTeams.length > 0 ? (
+              <label>
+                Add to project team
+                <select value={destinationTeamId} onChange={(event) => setDestinationTeamId(event.target.value)} required>
+                  {projectTeams.map((team) => <option value={team.id} key={team.id}>{team.name}</option>)}
+                </select>
+              </label>
+            ) : (
+              <label>
+                Create a team for this project
+                <input name="team_name" minLength="2" maxLength="100" required placeholder="e.g. Delivery team" />
+              </label>
+            )}
+            <label>
+              Additional sprint capacity (points)
+              <input name="capacity_points_to_add" type="number" min="0" max="5000" defaultValue="3" required />
+              <small>Set a realistic capacity increase for this contributor; enter 0 to add the member without changing points.</small>
+            </label>
+            {resourceError && <p className={styles.error} role="alert">{resourceError}</p>}
+            <button className={styles.addResourceSubmit} type="submit" disabled={addingResource}>
+              {addingResource ? 'Adding resource…' : 'Add to project and sprint'}
+            </button>
+          </form>
+        </ActionDialog>
       )}
     </div>
   )

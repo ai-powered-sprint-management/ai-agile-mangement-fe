@@ -69,6 +69,10 @@ export function createProject(project) {
   return request('/projects', { method: 'POST', body: JSON.stringify(project) })
 }
 
+export function setupProject(project) {
+  return request('/projects/setup', { method: 'POST', body: JSON.stringify(project) })
+}
+
 export function updateProject(projectId, project) {
   return request(`/projects/${projectId}`, { method: 'PUT', body: JSON.stringify(project) })
 }
@@ -97,6 +101,13 @@ export function updateSprintResources(sprintId, memberIds) {
   return request(`/sprints/${sprintId}/resources`, {
     method: 'PUT',
     body: JSON.stringify({ member_ids: memberIds }),
+  })
+}
+
+export function addSprintResource(sprintId, resource) {
+  return request(`/sprints/${sprintId}/resources/add`, {
+    method: 'POST',
+    body: JSON.stringify(resource),
   })
 }
 

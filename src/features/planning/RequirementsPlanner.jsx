@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import Icon from "../../components/Icon";
+import ActionDialog from "../../components/ActionDialog";
 import {
   generateRequirementPlan,
   savePlannedStories,
+  setupProject,
 } from "../../data/api";
 import styles from "./RequirementsPlanner.module.css";
 
@@ -11,10 +13,17 @@ function displayDate(value) {
   return new Date(`${value}T00:00:00`).toLocaleDateString();
 }
 
-function RequirementsPlanner({ projects, onStoriesAdded }) {
+function RequirementsPlanner({ projects, teams, isAdmin, onProjectCreated, onStoriesAdded }) {
   const [projectId, setProjectId] = useState(projects[0]?.id || "");
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState("");
+  const [setupError, setSetupError] = useState("");
+  const [setupNotice, setSetupNotice] = useState("");
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [setupMembers, setSetupMembers] = useState([]);
+  const [existingMemberIds, setExistingMemberIds] = useState([]);
+  const nextMemberId = useRef(1);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
@@ -27,9 +36,72 @@ function RequirementsPlanner({ projects, onStoriesAdded }) {
     return `${tomorrow.getFullYear()}-${month}-${day}`;
   });
 
+  function openProjectSetup() {
+    setSetupError("");
+    setSetupMembers([]);
+    setExistingMemberIds([]);
+    nextMemberId.current = 1;
+    setSetupOpen(true);
+  }
+
+  function updateSetupMember(id, field, value) {
+    setSetupMembers((current) => current.map((member) => (
+      member.id === id ? { ...member, [field]: value } : member
+    )));
+  }
+
+  async function createProjectSetup(event) {
+    event.preventDefault();
+    setSetupError("");
+    if (!setupMembers.length && !existingMemberIds.length) {
+      setSetupError("Choose at least one available workspace member or add a new team member.");
+      return;
+    }
+    setSetupBusy(true);
+    const form = new FormData(event.currentTarget);
+    try {
+      const setup = await setupProject({
+        name: String(form.get("project_name")).trim(),
+        code: String(form.get("project_code")).trim(),
+        description: String(form.get("project_description")).trim(),
+        team_name: String(form.get("team_name")).trim(),
+        members: setupMembers.map(({ name, role }) => ({
+          name: name.trim(),
+          role: role.trim(),
+        })),
+        existing_member_ids: existingMemberIds,
+      });
+      onProjectCreated(setup);
+      setProjectId(setup.project.id);
+      setPlan(null);
+      setSavedCount(0);
+      setSetupNotice(`${setup.project.name} and its delivery team are ready. Upload the requirements document to continue.`);
+      setSetupOpen(false);
+    } catch (requestError) {
+      setSetupError(requestError.message);
+    } finally {
+      setSetupBusy(false);
+    }
+  }
+
+  const availableWorkspaceMembers = teams
+    .filter((team) => team.project_id)
+    .flatMap((team) => {
+      const sourceProject = projects.find((project) => project.id === team.project_id);
+      return team.members
+        .filter((member) => member.status === "Available")
+        .map((member) => ({
+          ...member,
+          teamId: team.id,
+          teamName: team.name,
+          projectName: sourceProject?.name || "Workspace",
+        }));
+    });
+
   async function createPlan(event) {
     event.preventDefault();
     setError("");
+    setSetupNotice("");
     setPlan(null);
     setSavedCount(0);
     setLoading(true);
@@ -76,20 +148,34 @@ function RequirementsPlanner({ projects, onStoriesAdded }) {
       <section className={styles.panel}>
         <form className={styles.form} onSubmit={createPlan}>
           <label htmlFor="planner-project">Project</label>
-          <select
-            id="planner-project"
-            name="project_id"
-            value={projectId || projects[0]?.id || ""}
-            onChange={(event) => setProjectId(event.target.value)}
-            required
-            disabled={!projects.length}
-          >
-            {projects.map((project) => (
-              <option value={project.id} key={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+          <div className={styles.projectSelectRow}>
+            <select
+              id="planner-project"
+              name="project_id"
+              value={projectId || projects[0]?.id || ""}
+              onChange={(event) => setProjectId(event.target.value)}
+              required
+              disabled={!projects.length}
+            >
+              {!projects.length && <option value="">No projects yet</option>}
+              {projects.map((project) => (
+                <option value={project.id} key={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+            {isAdmin && (
+              <Button
+                className={styles.createProjectButton}
+                type="button"
+                variant="outlined"
+                onClick={openProjectSetup}
+                startIcon={<Icon name="plus" size={15} />}
+              >
+                Create project
+              </Button>
+            )}
+          </div>
 
           <label htmlFor="requirements-file">Business requirements (.docx)</label>
           <input
@@ -139,7 +225,125 @@ function RequirementsPlanner({ projects, onStoriesAdded }) {
           </Button>
         </form>
         {error && <p className={styles.error} role="alert">{error}</p>}
+        {setupNotice && <p className={styles.setupNotice} role="status">{setupNotice}</p>}
       </section>
+
+      {setupOpen && (
+        <ActionDialog
+          title="Set up a new project"
+          description="Create the project, a two-week starter sprint, and its first delivery team. You can upload requirements as soon as setup is complete."
+          onClose={() => !setupBusy && setSetupOpen(false)}
+          className={styles.setupDialog}
+        >
+          <form className={styles.setupForm} onSubmit={createProjectSetup}>
+            <div className={styles.setupProjectFields}>
+              <div>
+                <label htmlFor="setup-project-name">Project name</label>
+                <input id="setup-project-name" name="project_name" required minLength="2" maxLength="120" placeholder="e.g. Customer Portal" />
+              </div>
+              <div>
+                <label htmlFor="setup-project-code">Project code</label>
+                <input id="setup-project-code" name="project_code" required minLength="2" maxLength="20" placeholder="e.g. PORTAL" />
+              </div>
+            </div>
+            <label htmlFor="setup-project-description">Project goal</label>
+            <textarea id="setup-project-description" name="project_description" maxLength="2000" rows="2" placeholder="What outcome should this project deliver?" />
+            <label htmlFor="setup-team-name">First team name</label>
+            <input id="setup-team-name" name="team_name" required minLength="2" maxLength="100" placeholder="e.g. Product delivery team" />
+            <div className={styles.setupMembersHeading}>
+              <div><strong>Build your delivery team</strong><small>Choose available workspace people or add new team members.</small></div>
+              <button
+                className={styles.addDeveloper}
+                type="button"
+                disabled={setupMembers.length + existingMemberIds.length >= 30}
+                onClick={() => {
+                  setSetupMembers((current) => [...current, { id: nextMemberId.current, name: "", role: "" }]);
+                  nextMemberId.current += 1;
+                }}
+              >
+                <Icon name="plus" size={13} /> Add member
+              </button>
+            </div>
+            <section className={styles.availableResources} aria-label="Available workspace members">
+              <div className={styles.resourceSectionHeader}>
+                <strong>Available in your workspace</strong>
+                <span>{existingMemberIds.length} selected</span>
+              </div>
+              {availableWorkspaceMembers.length ? (
+                <div className={styles.resourceList}>
+                  {availableWorkspaceMembers.map((member) => (
+                    <label className={styles.resourceOption} key={member.id}>
+                      <input
+                        type="checkbox"
+                        checked={existingMemberIds.includes(member.id)}
+                        disabled={!existingMemberIds.includes(member.id) && setupMembers.length + existingMemberIds.length >= 30}
+                        onChange={(event) => {
+                          setExistingMemberIds((current) => event.target.checked
+                            ? [...current, member.id]
+                            : current.filter((id) => id !== member.id))
+                        }}
+                      />
+                      <span className={styles.resourceAvatar}>{member.initials}</span>
+                      <span className={styles.resourceDetails}>
+                        <strong>{member.name}</strong>
+                        <small>{member.role} · {member.teamName} · {member.projectName}</small>
+                      </span>
+                      <span className={styles.availableBadge}>Available</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.noResources}>No available existing members found. Add new team members below.</p>
+              )}
+              <p className={styles.resourceNote}>Selected people move into this project’s new team. Members tied to another project’s stories or sprints can’t be moved until those assignments are cleared.</p>
+            </section>
+            <div className={styles.setupMemberList}>
+              {setupMembers.map((member, index) => (
+                <div className={styles.setupMemberRow} key={member.id}>
+                  <div>
+                    <label htmlFor={`setup-member-name-${member.id}`}>New member {index + 1}</label>
+                    <input
+                      id={`setup-member-name-${member.id}`}
+                      value={member.name}
+                      onChange={(event) => updateSetupMember(member.id, "name", event.target.value)}
+                      required
+                      minLength="2"
+                      maxLength="120"
+                      placeholder="Full name"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`setup-member-role-${member.id}`}>Role</label>
+                    <input
+                      id={`setup-member-role-${member.id}`}
+                      value={member.role}
+                      onChange={(event) => updateSetupMember(member.id, "role", event.target.value)}
+                      required
+                      minLength="2"
+                      maxLength="120"
+                      placeholder="e.g. Backend Developer"
+                    />
+                  </div>
+                  {setupMembers.length > 1 && (
+                    <button
+                      className={styles.removeDeveloper}
+                      type="button"
+                      aria-label={`Remove member ${index + 1}`}
+                      onClick={() => setSetupMembers((current) => current.filter((item) => item.id !== member.id))}
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {setupError && <p className={styles.error} role="alert">{setupError}</p>}
+            <Button className={styles.setupSubmit} type="submit" variant="contained" disabled={setupBusy} startIcon={<Icon name="users" size={15} />}>
+              {setupBusy ? "Creating project and team..." : "Create project and team"}
+            </Button>
+          </form>
+        </ActionDialog>
+      )}
 
       {plan && resources && (
         <section className={styles.results} aria-live="polite">
