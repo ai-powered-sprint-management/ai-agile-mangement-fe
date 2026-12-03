@@ -1,10 +1,14 @@
 import config from './appConfig.json'
 
-const apiBaseUrl = import.meta.env.VITE_API_URL || config.api.baseUrl
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const apiBaseUrl = (configuredApiUrl || (import.meta.env.DEV ? config.api.baseUrl : '')).replace(/\/+$/, '')
 
 let activeToken = ''
 
 export async function apiRequest(path, { token, ...options } = {}) {
+  if (!apiBaseUrl) {
+    throw new Error('Backend API URL is not configured. Set VITE_API_URL in Netlify and redeploy the site.')
+  }
   const headers = new Headers(options.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
