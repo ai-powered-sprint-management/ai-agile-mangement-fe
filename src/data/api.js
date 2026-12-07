@@ -12,7 +12,14 @@ export async function apiRequest(path, { token, ...options } = {}) {
   const headers = new Headers(options.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers })
+  let response
+  try {
+    response = await fetch(`${apiBaseUrl}${path}`, { ...options, headers })
+  } catch {
+    throw new Error(
+      'Cannot reach the API. Verify VITE_API_URL and confirm the backend service is running.',
+    )
+  }
   const contentType = response.headers.get('content-type') || ''
   const body = contentType.includes('application/json')
     ? await response.json()
@@ -22,6 +29,11 @@ export async function apiRequest(path, { token, ...options } = {}) {
     const message = typeof body === 'object' && body !== null
       ? body.detail || body.message
       : body
+    if (response.status === 503) {
+      throw new Error(
+        `${message || 'The AI service is unavailable.'} Configure AI_API_KEY and a compatible embedding provider on the backend.`,
+      )
+    }
     throw new Error(message || `Request failed (${response.status})`)
   }
 
